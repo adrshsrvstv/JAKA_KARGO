@@ -1,5 +1,12 @@
+import os
+import sys
+
 from moveit_configs_utils import MoveItConfigsBuilder
-from moveit_configs_utils.launches import generate_moveit_rviz_launch
+
+# Use this package's launch helpers (adds use_rviz_sim / use_isaac_sim) instead of
+# requiring the stock moveit_configs_utils/launches.py to be overwritten.
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from jaka_kargo_launches import generate_moveit_rviz_launch
 
 
 def generate_launch_description():

@@ -1,0 +1,335 @@
+{
+  "method": "start from the best collision-free surface poses of `compute`, maximise the TCP coordinate with L-BFGS-B and collision-checked local search (same collision rules as the envelope)",
+  "arms": {
+    "left": {
+      "front": {
+        "value_m": 0.8615,
+        "surface_sampling_value_m": 0.8609,
+        "tcp_base_link": [
+          1.1853,
+          0.3165,
+          0.9502
+        ],
+        "joints": {
+          "body_j1": 0.77,
+          "body_j2": 1.1345,
+          "arm_lj1": 2.75782,
+          "arm_lj2": -1.3579,
+          "arm_lj3": -2.08013,
+          "arm_lj4": -0.04381,
+          "arm_lj5": -3.12529,
+          "arm_lj6": 0.04382,
+          "arm_lj7": -0.00071
+        },
+        "valid_with_other_arm_at_zero": true
+      },
+      "back": {
+        "value_m": 0.2226,
+        "surface_sampling_value_m": 0.2212,
+        "tcp_base_link": [
+          -0.7398,
+          0.3181,
+          1.1948
+        ],
+        "joints": {
+          "body_j1": 0.69183,
+          "body_j2": 0.0,
+          "arm_lj1": 1.5708,
+          "arm_lj2": 2.09,
+          "arm_lj3": -0.29574,
+          "arm_lj4": -0.048,
+          "arm_lj5": 3.12874,
+          "arm_lj6": 0.04381,
+          "arm_lj7": -0.00072
+        },
+        "valid_with_other_arm_at_zero": true
+      },
+      "left": {
+        "value_m": 0.8544,
+        "surface_sampling_value_m": 0.8538,
+        "tcp_base_link": [
+          0.1185,
+          1.1749,
+          0.742
+        ],
+        "joints": {
+          "body_j1": 0.23902,
+          "body_j2": 0.0,
+          "arm_lj1": -1.57081,
+          "arm_lj2": -0.5236,
+          "arm_lj3": 0.38112,
+          "arm_lj4": 0.04381,
+          "arm_lj5": 0.01624,
+          "arm_lj6": 0.04379,
+          "arm_lj7": -0.00069
+        },
+        "valid_with_other_arm_at_zero": true
+      },
+      "right": {
+        "value_m": 0.1723,
+        "surface_sampling_value_m": 0.1713,
+        "tcp_base_link": [
+          0.4036,
+          -0.4928,
+          0.0159
+        ],
+        "joints": {
+          "body_j1": 0.0,
+          "body_j2": 1.1345,
+          "arm_lj1": 1.57079,
+          "arm_lj2": -2.09,
+          "arm_lj3": -0.05935,
+          "arm_lj4": 0.55925,
+          "arm_lj5": -0.73481,
+          "arm_lj6": 0.04378,
+          "arm_lj7": -0.00068
+        },
+        "valid_with_other_arm_at_zero": false
+      },
+      "up": {
+        "value_m": 2.4443,
+        "surface_sampling_value_m": 2.4414,
+        "tcp_base_link": [
+          0.1185,
+          0.3165,
+          2.1313
+        ],
+        "joints": {
+          "body_j1": 0.77,
+          "body_j2": 0.0,
+          "arm_lj1": -3.14159,
+          "arm_lj2": -1.5708,
+          "arm_lj3": 2.47658,
+          "arm_lj4": -0.04382,
+          "arm_lj5": -3.12521,
+          "arm_lj6": 0.04381,
+          "arm_lj7": -0.00072
+        },
+        "valid_with_other_arm_at_zero": true
+      }
+    },
+    "right": {
+      "front": {
+        "value_m": 0.8615,
+        "surface_sampling_value_m": 0.8605,
+        "tcp_base_link": [
+          1.1853,
+          -0.3165,
+          0.2909
+        ],
+        "joints": {
+          "body_j1": 0.11065,
+          "body_j2": 1.1345,
+          "arm_rj1": 0.3763,
+          "arm_rj2": 1.3579,
+          "arm_rj3": -2.48725,
+          "arm_rj4": 0.04381,
+          "arm_rj5": 3.12646,
+          "arm_rj6": 0.04381,
+          "arm_rj7": 0.00067
+        },
+        "valid_with_other_arm_at_zero": true
+      },
+      "back": {
+        "value_m": 0.2226,
+        "surface_sampling_value_m": 0.2216,
+        "tcp_base_link": [
+          -0.7398,
+          -0.3181,
+          0.503
+        ],
+        "joints": {
+          "body_j1": 0.0,
+          "body_j2": 0.0,
+          "arm_rj1": 1.56332,
+          "arm_rj2": -2.09,
+          "arm_rj3": -0.14328,
+          "arm_rj4": 0.03946,
+          "arm_rj5": -3.14159,
+          "arm_rj6": 0.04381,
+          "arm_rj7": 0.00067
+        },
+        "valid_with_other_arm_at_zero": true
+      },
+      "left": {
+        "value_m": 0.1723,
+        "surface_sampling_value_m": 0.1715,
+        "tcp_base_link": [
+          0.2999,
+          0.4928,
+          0.8783
+        ],
+        "joints": {
+          "body_j1": 0.3753,
+          "body_j2": 0.0,
+          "arm_rj1": -1.57828,
+          "arm_rj2": -2.09,
+          "arm_rj3": -3.14159,
+          "arm_rj4": 0.48433,
+          "arm_rj5": 0.07112,
+          "arm_rj6": 0.04382,
+          "arm_rj7": 0.00066
+        },
+        "valid_with_other_arm_at_zero": false
+      },
+      "right": {
+        "value_m": 0.8544,
+        "surface_sampling_value_m": 0.8534,
+        "tcp_base_link": [
+          0.327,
+          -1.1749,
+          0.4795
+        ],
+        "joints": {
+          "body_j1": 0.29924,
+          "body_j2": 1.1345,
+          "arm_rj1": -1.57828,
+          "arm_rj2": 0.52359,
+          "arm_rj3": 2.07617,
+          "arm_rj4": -0.0438,
+          "arm_rj5": -0.01554,
+          "arm_rj6": 0.0438,
+          "arm_rj7": 0.00069
+        },
+        "valid_with_other_arm_at_zero": true
+      },
+      "up": {
+        "value_m": 2.4443,
+        "surface_sampling_value_m": 2.443,
+        "tcp_base_link": [
+          0.1185,
+          -0.3165,
+          2.1313
+        ],
+        "joints": {
+          "body_j1": 0.77,
+          "body_j2": 0.0,
+          "arm_rj1": -0.00747,
+          "arm_rj2": 1.57079,
+          "arm_rj3": -2.90994,
+          "arm_rj4": -0.04381,
+          "arm_rj5": -0.01507,
+          "arm_rj6": 0.04381,
+          "arm_rj7": 0.00066
+        },
+        "valid_with_other_arm_at_zero": true
+      }
+    }
+  },
+  "both": {
+    "front": {
+      "arm": "left",
+      "value_m": 0.8615,
+      "surface_sampling_value_m": 0.8609,
+      "tcp_base_link": [
+        1.1853,
+        0.3165,
+        0.9502
+      ],
+      "joints": {
+        "body_j1": 0.77,
+        "body_j2": 1.1345,
+        "arm_lj1": 2.75782,
+        "arm_lj2": -1.3579,
+        "arm_lj3": -2.08013,
+        "arm_lj4": -0.04381,
+        "arm_lj5": -3.12529,
+        "arm_lj6": 0.04382,
+        "arm_lj7": -0.00071
+      },
+      "valid_with_other_arm_at_zero": true
+    },
+    "back": {
+      "arm": "left",
+      "value_m": 0.2226,
+      "surface_sampling_value_m": 0.2212,
+      "tcp_base_link": [
+        -0.7398,
+        0.3181,
+        1.1948
+      ],
+      "joints": {
+        "body_j1": 0.69183,
+        "body_j2": 0.0,
+        "arm_lj1": 1.5708,
+        "arm_lj2": 2.09,
+        "arm_lj3": -0.29574,
+        "arm_lj4": -0.048,
+        "arm_lj5": 3.12874,
+        "arm_lj6": 0.04381,
+        "arm_lj7": -0.00072
+      },
+      "valid_with_other_arm_at_zero": true
+    },
+    "left": {
+      "arm": "left",
+      "value_m": 0.8544,
+      "surface_sampling_value_m": 0.8538,
+      "tcp_base_link": [
+        0.1185,
+        1.1749,
+        0.742
+      ],
+      "joints": {
+        "body_j1": 0.23902,
+        "body_j2": 0.0,
+        "arm_lj1": -1.57081,
+        "arm_lj2": -0.5236,
+        "arm_lj3": 0.38112,
+        "arm_lj4": 0.04381,
+        "arm_lj5": 0.01624,
+        "arm_lj6": 0.04379,
+        "arm_lj7": -0.00069
+      },
+      "valid_with_other_arm_at_zero": true
+    },
+    "right": {
+      "arm": "right",
+      "value_m": 0.8544,
+      "surface_sampling_value_m": 0.8534,
+      "tcp_base_link": [
+        0.327,
+        -1.1749,
+        0.4795
+      ],
+      "joints": {
+        "body_j1": 0.29924,
+        "body_j2": 1.1345,
+        "arm_rj1": -1.57828,
+        "arm_rj2": 0.52359,
+        "arm_rj3": 2.07617,
+        "arm_rj4": -0.0438,
+        "arm_rj5": -0.01554,
+        "arm_rj6": 0.0438,
+        "arm_rj7": 0.00069
+      },
+      "valid_with_other_arm_at_zero": true
+    },
+    "up": {
+      "arm": "left",
+      "value_m": 2.4443,
+      "surface_sampling_value_m": 2.4414,
+      "tcp_base_link": [
+        0.1185,
+        0.3165,
+        2.1313
+      ],
+      "joints": {
+        "body_j1": 0.77,
+        "body_j2": 0.0,
+        "arm_lj1": -3.14159,
+        "arm_lj2": -1.5708,
+        "arm_lj3": 2.47658,
+        "arm_lj4": -0.04382,
+        "arm_lj5": -3.12521,
+        "arm_lj6": 0.04381,
+        "arm_lj7": -0.00072
+      },
+      "valid_with_other_arm_at_zero": true
+    }
+  },
+  "references": {
+    "up": "height above the floor (wheel contact plane)",
+    "front/back/left/right": "distance past the base footprint edge in that direction"
+  }
+}

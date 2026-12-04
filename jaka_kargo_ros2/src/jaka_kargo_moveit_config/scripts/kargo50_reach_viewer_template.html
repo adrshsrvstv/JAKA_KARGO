@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>JAKA Kargo 50 – TCP reach envelope</title>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #eef2f7;
+    font-family: "Inter", "Segoe UI", "DejaVu Sans", system-ui, sans-serif; color: #1d2330; }
+  #view { position: absolute; inset: 0; }
+  .panel { position: absolute; background: rgba(255,255,255,0.92); border: 1px solid #d5dbe5;
+    border-radius: 10px; box-shadow: 0 6px 24px rgba(30,40,60,0.10); padding: 14px 16px; }
+  #title { top: 14px; left: 14px; max-width: 520px; }
+  #title h1 { font-size: 18px; margin: 0 0 6px; }
+  #title p { font-size: 12.5px; margin: 0; color: #4a5468; line-height: 1.45; }
+  #controls { top: 14px; right: 14px; font-size: 13px; min-width: 210px; }
+  #controls h2, #table h2 { font-size: 12px; letter-spacing: .06em; text-transform: uppercase;
+    color: #6a7488; margin: 0 0 8px; }
+  #controls label { display: flex; align-items: center; gap: 8px; margin: 5px 0; cursor: pointer; }
+  #controls .sw { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+  #controls input[type=range] { width: 100%; }
+  #controls .views { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  #controls button { font: inherit; font-size: 12px; padding: 4px 9px; border-radius: 6px;
+    border: 1px solid #c9d1de; background: #f6f8fb; cursor: pointer; }
+  #controls button:hover { background: #e9eef6; }
+  #table { bottom: 14px; left: 14px; font-size: 13px; }
+  #table table { border-collapse: collapse; }
+  #table td { padding: 3px 10px 3px 0; }
+  #table td.v { font-weight: 700; text-align: right; font-variant-numeric: tabular-nums; }
+  #table td.r { color: #5b6578; }
+  #table .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; margin-right: 6px; }
+  #table .note { margin-top: 8px; font-size: 11.5px; color: #6a7488; max-width: 430px; }
+  .lbl { font-size: 13px; font-weight: 700; padding: 3px 8px; border-radius: 6px; white-space: nowrap;
+    background: rgba(255,255,255,0.93); border: 1.5px solid currentColor; pointer-events: none;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.12); line-height: 1.25; text-align: center; }
+  .lbl small { display: block; font-weight: 500; font-size: 11px; opacity: .85; }
+  #pose { bottom: 14px; right: 14px; font-size: 12.5px; width: 300px; display: none; }
+  #pose h2 { font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: #6a7488; margin: 0 0 8px; }
+  #pose table { border-collapse: collapse; width: 100%; }
+  #pose td { padding: 1.5px 0; }
+  #pose td.v { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; }
+  #pose .warn { margin-top: 6px; color: #a2580b; font-size: 11.5px; }
+  #pose .ok { margin-top: 6px; color: #1d7a3c; font-size: 11.5px; }
+  #pose button { font: inherit; font-size: 12px; padding: 4px 9px; border-radius: 6px; margin-top: 8px;
+    border: 1px solid #c9d1de; background: #f6f8fb; cursor: pointer; }
+  #pose .sep td { border-top: 1px solid #e2e6ee; padding-top: 5px; }
+  #table tr.pick { cursor: pointer; }
+  #table tr.pick:hover td { background: #eef3fb; }
+  .hint { font-size: 11.5px; color: #6a7488; margin-top: 8px; max-width: 210px; line-height: 1.4; }
+  #loading { position: absolute; inset: 0; display: grid; place-items: center; font-size: 15px; color: #4a5468; }
+</style>
+<script type="importmap">
+{ "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/" } }
+</script>
+</head>
+<body>
+<div id="view"></div>
+<div id="loading">Loading meshes…</div>
+<div class="panel" id="title">
+  <h1>JAKA Kargo 50 — TCP reach envelope</h1>
+  <p id="subtitle"></p>
+</div>
+<div class="panel" id="controls">
+  <h2>Show</h2>
+  <label><input type="checkbox" id="c_both" checked><span class="sw" style="background:#3fb35a"></span>Both arms</label>
+  <label><input type="checkbox" id="c_left"><span class="sw" style="background:#3a73e6"></span>Left arm only</label>
+  <label><input type="checkbox" id="c_right"><span class="sw" style="background:#e5533d"></span>Right arm only</label>
+  <label><input type="checkbox" id="c_rings" checked>Height rings (25 cm)</label>
+  <label><input type="checkbox" id="c_arrows" checked>Reach arrows</label>
+  <label><input type="checkbox" id="c_robot" checked>Robot</label>
+  <label><input type="checkbox" id="c_ghosts">Max-reach poses</label>
+  <h2 style="margin-top:12px">Envelope opacity</h2>
+  <input type="range" id="opacity" min="0.05" max="0.8" step="0.01" value="0.22">
+  <div class="views">
+    <button data-view="iso">Front-left</button><button data-view="rear">Rear-right</button>
+    <button data-view="front">Front</button><button data-view="side">Side</button><button data-view="top">Top</button>
+  </div>
+  <div class="hint">Click the envelope to pose the robot at that point. Click a row of the reach table to see that max-reach pose.</div>
+</div>
+<div class="panel" id="pose"><h2 id="pose_title">Pose</h2><div id="pose_body"></div>
+  <button id="pose_reset">Reset to zero pose</button></div>
+<div class="panel" id="table"><h2>Maximum reach (both arms)</h2><table id="reach"></table>
+  <div class="note" id="note"></div></div>
+<script>window.KARGO_DATA = /*__KARGO_DATA__*/;</script>
+<script type="module">
+import * as THREE from "three";
+import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import { STLLoader } from "three/addons/loaders/STLLoader.js";
+import { CSS2DRenderer, CSS2DObject } from "three/addons/renderers/CSS2DRenderer.js";
+
+const D = window.KARGO_DATA;
+const el = document.getElementById("view");
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.setSize(el.clientWidth, el.clientHeight);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+el.appendChild(renderer.domElement);
+const labels = new CSS2DRenderer();
+labels.setSize(el.clientWidth, el.clientHeight);
+Object.assign(labels.domElement.style, { position: "absolute", top: "0", pointerEvents: "none" });
+el.appendChild(labels.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0xeef2f7);
+THREE.Object3D.DEFAULT_UP.set(0, 0, 1);
+const camera = new THREE.PerspectiveCamera(32, el.clientWidth / el.clientHeight, 0.05, 60);
+camera.up.set(0, 0, 1);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+const fz = D.floor_z;
+const target = new THREE.Vector3(-0.05, 0, fz + 1.05);
+controls.target.copy(target);
+
+// lights
+scene.add(new THREE.HemisphereLight(0xffffff, 0xb8ad9c, 1.4));
+const sun = new THREE.DirectionalLight(0xffffff, 2.2);
+sun.position.set(3, 2.2, 5);
+sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048);
+Object.assign(sun.shadow.camera, { left: -2.5, right: 2.5, top: 2.5, bottom: -2.5, near: 0.5, far: 12 });
+sun.shadow.bias = -0.0004;
+scene.add(sun);
+const fill = new THREE.DirectionalLight(0xdfe8ff, 0.8);
+fill.position.set(-3, -2.5, 2);
+scene.add(fill);
+
+// floor + grid + base outline
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(8, 8),
+  new THREE.MeshStandardMaterial({ color: 0xe7e2d8, roughness: 0.95 }));
+floor.position.z = fz; floor.receiveShadow = true; scene.add(floor);
+const grid = new THREE.GridHelper(8, 32, 0xb9b2a5, 0xcfc9bd);
+grid.rotation.x = Math.PI / 2; grid.position.z = fz + 0.001; scene.add(grid);
+const [bx0, bx1] = D.base_x, [by0, by1] = D.base_y;
+const outline = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints([
+  new THREE.Vector3(bx0, by0, fz + 0.003), new THREE.Vector3(bx1, by0, fz + 0.003),
+  new THREE.Vector3(bx1, by1, fz + 0.003), new THREE.Vector3(bx0, by1, fz + 0.003)]),
+  new THREE.LineBasicMaterial({ color: 0x222222 }));
+scene.add(outline);
+
+const b64 = (s) => { const bin = atob(s); const u = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return u.buffer; };
+const loader = new STLLoader();
+
+// kinematics: URDF joint tree, link poses for a set of joint values
+const byChild = {};
+for (const j of D.joints) byChild[j.child] = j;
+function linkFrames(q) {
+  const memo = {};
+  const get = (link) => {
+    if (memo[link]) return memo[link];
+    const j = byChild[link];
+    const T = new THREE.Matrix4();
+    if (j) {
+      T.copy(get(j.parent)).multiply(new THREE.Matrix4().fromArray(j.origin));
+      const v = q[j.name] || 0, a = new THREE.Vector3(...j.axis).normalize();
+      if (v && (j.type === "revolute" || j.type === "continuous")) T.multiply(new THREE.Matrix4().makeRotationAxis(a, v));
+      else if (v && j.type === "prismatic") T.multiply(new THREE.Matrix4().makeTranslation(a.x * v, a.y * v, a.z * v));
+    }
+    return memo[link] = T;
+  };
+  return get;
+}
+const JTYPE = Object.fromEntries(D.joints.map(j => [j.name, j.type]));
+const below = (link, joint) => { for (let j = byChild[link]; j; j = byChild[j.parent]) if (j.name === joint) return true; return false; };
+function placeParts(parts, q) {
+  const F = linkFrames(q);
+  for (const p of parts) p.mesh.matrix.copy(F(p.name)).multiply(p.visual);
+}
+
+// robot
+const robot = new THREE.Group(); scene.add(robot);
+const robotMat = new THREE.MeshStandardMaterial({ color: 0xd9dce2, roughness: 0.45, metalness: 0.15 });
+const geoms = {}, robotParts = [];
+for (const m of D.robot) {
+  const g = loader.parse(b64(m.stl)); g.computeVertexNormals(); geoms[m.name] = g;
+  const mesh = new THREE.Mesh(g, robotMat);
+  mesh.matrixAutoUpdate = false;
+  mesh.castShadow = true; mesh.receiveShadow = true;
+  robot.add(mesh);
+  robotParts.push({ name: m.name, mesh, visual: new THREE.Matrix4().fromArray(m.visual) });
+}
+placeParts(robotParts, {});
+
+// max-reach ghost poses: torso + the reaching arm, coloured like the arrows
+const ghosts = new THREE.Group(); ghosts.visible = false; scene.add(ghosts);
+for (const [key, mp] of Object.entries(D.max_poses)) {
+  const other = mp.arm === "left" ? "arm_r" : "arm_l";
+  const mat = new THREE.MeshStandardMaterial({ color: mp.color, transparent: true, opacity: 0.33,
+    depthWrite: false, roughness: 0.5, emissive: mp.color, emissiveIntensity: 0.12 });
+  const parts = [];
+  for (const m of D.robot) {
+    if (!below(m.name, "body_j1") || m.name.startsWith(other)) continue;
+    const mesh = new THREE.Mesh(geoms[m.name], mat); mesh.matrixAutoUpdate = false; mesh.renderOrder = 3;
+    ghosts.add(mesh); parts.push({ name: m.name, mesh, visual: new THREE.Matrix4().fromArray(m.visual) });
+  }
+  placeParts(parts, mp.joints);
+}
+
+// precomputed collision-free surface poses (one per outer voxel of each arm's envelope)
+const POSES = {};
+for (const [arm, P] of Object.entries(D.poses)) {
+  POSES[arm] = { names: P.names, n: P.n, q: new Float32Array(b64(P.q)), tcp: new Float32Array(b64(P.tcp)),
+                 strict: new Uint8Array(b64(P.strict)) };
+}
+
+// envelopes
+const envColors = { both: 0x3fb35a, left: 0x3a73e6, right: 0xe5533d };
+const env = {};
+for (const [name, s] of Object.entries(D.envelopes)) {
+  const g = loader.parse(b64(s)); g.computeVertexNormals();
+  const grp = new THREE.Group();
+  const back = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: envColors[name], transparent: true,
+    opacity: 0.10, side: THREE.BackSide, depthWrite: false, roughness: 0.6 }));
+  const front = new THREE.Mesh(g, new THREE.MeshPhysicalMaterial({ color: envColors[name], transparent: true,
+    opacity: 0.22, side: THREE.FrontSide, depthWrite: false, roughness: 0.35, clearcoat: 0.4 }));
+  back.renderOrder = 1; front.renderOrder = 2;
+  grp.add(back, front);
+  grp.visible = name === "both";
+  scene.add(grp); env[name] = { grp, front, back };
+}
+
+// height rings
+const rings = new THREE.Group(); scene.add(rings);
+const ringMat = new THREE.LineBasicMaterial({ color: 0x1f7a37, transparent: true, opacity: 0.75 });
+for (const ring of D.rings) {
+  const pts = ring.pts.map(p => new THREE.Vector3(p[0], p[1], ring.z));
+  rings.add(new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(pts), ringMat));
+}
+for (const t of D.ring_labels) {
+  const div = document.createElement("div"); div.className = "lbl"; div.style.color = "#1f7a37";
+  div.style.fontSize = "11px"; div.style.padding = "1px 5px"; div.textContent = t.text;
+  const o = new CSS2DObject(div); o.position.set(...t.pos); rings.add(o);
+}
+
+// arrows
+const arrows = new THREE.Group(); scene.add(arrows);
+function arrow(p0, p1, color, r = 0.011, head = 0.085) {
+  const a = new THREE.Vector3(...p0), b = new THREE.Vector3(...p1);
+  const dir = b.clone().sub(a); const L = dir.length(); dir.normalize();
+  const mat = new THREE.MeshStandardMaterial({ color, roughness: 0.35, emissive: color, emissiveIntensity: 0.15 });
+  const shaft = new THREE.Mesh(new THREE.CylinderGeometry(r, r, L - head, 20), mat);
+  const q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir);
+  shaft.quaternion.copy(q); shaft.position.copy(a).addScaledVector(dir, (L - head) / 2);
+  const cone = new THREE.Mesh(new THREE.ConeGeometry(r * 3.3, head, 28), mat);
+  cone.quaternion.copy(q); cone.position.copy(a).addScaledVector(dir, L - head / 2);
+  const dot = new THREE.Mesh(new THREE.SphereGeometry(r * 2.1, 20, 14), mat); dot.position.copy(a);
+  for (const m of [shaft, cone, dot]) { m.castShadow = true; arrows.add(m); }
+}
+function planePatch(center, axis, color, size = 0.34) {
+  const g = new THREE.PlaneGeometry(size, size);
+  const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.18,
+    side: THREE.DoubleSide, depthWrite: false }));
+  if (axis === 0) m.rotation.y = Math.PI / 2; else if (axis === 1) m.rotation.x = Math.PI / 2;
+  m.position.set(...center);
+  const e = new THREE.LineSegments(new THREE.EdgesGeometry(g), new THREE.LineBasicMaterial({ color }));
+  e.rotation.copy(m.rotation); e.position.copy(m.position);
+  arrows.add(m, e);
+}
+function label(pos, html, color) {
+  const div = document.createElement("div"); div.className = "lbl"; div.style.color = color; div.innerHTML = html;
+  const o = new CSS2DObject(div); o.position.set(...pos); arrows.add(o);
+}
+const table = document.getElementById("reach");
+for (const a of D.arrows) {
+  if (a.plane_axis !== null) planePatch(a.start, a.plane_axis, a.color);
+  arrow(a.start, a.end, a.color);
+  if (a.leader) {
+    const lead = new THREE.Line(new THREE.BufferGeometry().setFromPoints(a.leader.map(p => new THREE.Vector3(...p))),
+      new THREE.LineDashedMaterial({ color: a.color, dashSize: 0.03, gapSize: 0.02 }));
+    lead.computeLineDistances();
+    arrows.add(lead);
+    const s = new THREE.Mesh(new THREE.SphereGeometry(0.022, 20, 14), new THREE.MeshStandardMaterial({ color: a.color }));
+    s.position.set(...a.leader[1]); arrows.add(s);
+  }
+  const dec = D.exact ? 3 : 2;
+  label(a.label_pos, `${a.title}: ${a.value.toFixed(dec)} m<small>${a.ref}</small>`, a.color);
+  const pick = D.max_poses[a.key] ? ` class="pick" data-key="${a.key}"` : "";
+  table.insertAdjacentHTML("beforeend",
+    `<tr${pick}><td><span class="dot" style="background:${a.color}"></span>${a.title}</td>` +
+    `<td class="v">${a.value.toFixed(dec)} m</td><td class="r">${a.ref}</td></tr>`);
+}
+label(D.down_label_pos, "Down: reaches the floor", "#6b5b45");
+table.insertAdjacentHTML("beforeend",
+  `<tr><td><span class="dot" style="background:#6b5b45"></span>Down</td><td class="v">0.00 m</td><td class="r">reaches the floor</td></tr>`);
+document.getElementById("subtitle").innerHTML = D.subtitle;
+document.getElementById("note").innerHTML = D.note;
+
+// UI
+const bind = (id, f) => document.getElementById(id).addEventListener("input", e => f(e.target));
+bind("c_both", t => env.both.grp.visible = t.checked);
+bind("c_left", t => env.left.grp.visible = t.checked);
+bind("c_right", t => env.right.grp.visible = t.checked);
+bind("c_rings", t => rings.visible = t.checked);
+bind("c_arrows", t => arrows.visible = t.checked);
+bind("c_robot", t => robot.visible = t.checked);
+bind("c_ghosts", t => ghosts.visible = t.checked);
+bind("opacity", t => { for (const e of Object.values(env)) { e.front.material.opacity = +t.value;
+  e.back.material.opacity = +t.value * 0.45; } });
+const VIEWS = { iso: [4.7, 4.1, 3.2], rear: [-4.5, -4.3, 3.0], front: [6.2, 0.0, 1.15],
+  side: [0.0, 6.4, 1.15], top: [0.001, 0.0, 7.8] };
+window.setView = (name) => { const p = VIEWS[name]; camera.position.set(p[0], p[1], fz + p[2]);
+  controls.target.copy(target); controls.update(); };
+document.querySelectorAll("[data-view]").forEach(b => b.onclick = () => setView(b.dataset.view));
+setView("iso");
+
+// click-to-pose
+const marks = new THREE.Group(); scene.add(marks);
+const sph = (r, color) => new THREE.Mesh(new THREE.SphereGeometry(r, 24, 16),
+  new THREE.MeshStandardMaterial({ color, roughness: 0.3, emissive: color, emissiveIntensity: 0.25 }));
+const clickMark = sph(0.016, 0xffffff), tcpMark = sph(0.022, 0x111111);
+const gap = new THREE.Line(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: 0x111111 }));
+marks.add(clickMark, tcpMark, gap); marks.visible = false;
+const poseEl = document.getElementById("pose"), poseBody = document.getElementById("pose_body");
+const fmtP = (p) => `(${p.map(v => v.toFixed(3)).join(", ")})`;
+const ARMCOL = { left: "#3a73e6", right: "#e5533d" };
+function showPose(arm, q, tcp, title, clicked, strict) {
+  placeParts(robotParts, q);
+  robot.visible = true; document.getElementById("c_robot").checked = true;
+  tcpMark.position.set(...tcp); tcpMark.material.color.set(ARMCOL[arm]); tcpMark.material.emissive.set(ARMCOL[arm]);
+  clickMark.visible = gap.visible = !!clicked;
+  if (clicked) { clickMark.position.set(...clicked);
+    gap.geometry.setFromPoints([new THREE.Vector3(...clicked), new THREE.Vector3(...tcp)]); }
+  marks.visible = true;
+  let h = `<table><tr><td>Arm</td><td class="v" style="color:${ARMCOL[arm]}">${arm}</td></tr>`;
+  if (clicked) h += `<tr><td>Clicked point</td><td class="v">${fmtP(clicked)}</td></tr>`;
+  h += `<tr><td>TCP reached</td><td class="v">${fmtP(tcp)}</td></tr>` +
+       `<tr><td>TCP height above floor</td><td class="v">${(tcp[2] - fz).toFixed(3)} m</td></tr>`;
+  if (clicked) h += `<tr><td>Clicked &rarr; TCP</td><td class="v">${(Math.hypot(...tcp.map((v, i) => v - clicked[i])) * 100).toFixed(1)} cm</td></tr>`;
+  h += `<tr class="sep"><td colspan="2" style="color:#6a7488">Joint values</td></tr>`;
+  for (const [n, v] of Object.entries(q)) {
+    h += `<tr><td>${n}</td><td class="v">${JTYPE[n] === "prismatic" ? (v * 1000).toFixed(0) + " mm" : (v * 180 / Math.PI).toFixed(1) + "&deg;"}</td></tr>`;
+  }
+  h += `</table><div class="${strict ? "ok" : "warn"}">${strict
+    ? "Collision-free as shown (other arm at zero, floor included)."
+    : "Collision-free only if the other arm moves out of the way (shown at zero)."}</div>`;
+  document.getElementById("pose_title").textContent = title;
+  poseBody.innerHTML = h; poseEl.style.display = "block";
+}
+function nearestPose(p, arms) {
+  let best = null;
+  for (const arm of arms) {
+    const P = POSES[arm]; if (!P) continue;
+    for (let i = 0; i < P.n; i++) {
+      const dx = P.tcp[3 * i] - p[0], dy = P.tcp[3 * i + 1] - p[1], dz = P.tcp[3 * i + 2] - p[2];
+      const d = dx * dx + dy * dy + dz * dz;
+      if (!best || d < best.d) best = { arm, i, d };
+    }
+  }
+  return best;
+}
+function poseAtPoint(p, arms = ["left", "right"]) {
+  const b = nearestPose(p, arms); if (!b) return null;
+  const P = POSES[b.arm], dof = P.names.length, q = {};
+  P.names.forEach((n, k) => q[n] = P.q[b.i * dof + k]);
+  const tcp = [0, 1, 2].map(k => P.tcp[3 * b.i + k]);
+  showPose(b.arm, q, tcp, "Pose reaching the clicked point", p, !!P.strict[b.i]);
+  return { arm: b.arm, tcp, dist: Math.sqrt(b.d) };
+}
+window.poseAt = (p, arms) => poseAtPoint(p, arms);
+window.showExtreme = (key) => { const mp = D.max_poses[key]; if (!mp) return;
+  showPose(mp.arm, mp.joints, mp.tcp, `Max reach: ${key} (${mp.value.toFixed(3)} m)`, null, mp.strict); };
+document.querySelectorAll("#table tr.pick").forEach(tr => tr.onclick = () => showExtreme(tr.dataset.key));
+document.getElementById("pose_reset").onclick = () => { placeParts(robotParts, {}); marks.visible = false;
+  poseEl.style.display = "none"; };
+const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
+let down = null;
+renderer.domElement.addEventListener("pointerdown", e => down = [e.clientX, e.clientY]);
+renderer.domElement.addEventListener("pointerup", e => {
+  if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 5) return;
+  const r = renderer.domElement.getBoundingClientRect();
+  ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+  ray.setFromCamera(ndc, camera);
+  const vis = Object.entries(env).filter(([, v]) => v.grp.visible);
+  const hit = ray.intersectObjects(vis.map(([, v]) => v.front), false)[0];
+  if (!hit) return;
+  const name = vis.find(([, v]) => v.front === hit.object)[0];
+  poseAtPoint(hit.point.toArray(), name === "both" ? ["left", "right"] : [name]);
+});
+
+function onResize() { camera.aspect = el.clientWidth / el.clientHeight; camera.updateProjectionMatrix();
+  renderer.setSize(el.clientWidth, el.clientHeight); labels.setSize(el.clientWidth, el.clientHeight); }
+window.addEventListener("resize", onResize);
+document.getElementById("loading").remove();
+renderer.setAnimationLoop(() => { controls.update(); renderer.render(scene, camera); labels.render(scene, camera); });
+window.__ready = true;
+</script>
+</body>
+</html>

@@ -1,7 +1,7 @@
 moveit_setup_assistant_config:
   urdf:
-    package: jaka_kargo_description
-    relative_path: urdf/jaka_kargo.urdf
+    package: jaka_kargo50_description
+    relative_path: urdf/jaka_kargo50.urdf
   srdf:
     relative_path: config/jaka_kargo.srdf
   package_settings:

@@ -5,8 +5,8 @@
     <xacro:arg name="use_rviz_sim" default="false"/>
     <xacro:arg name="use_isaac_sim" default="false"/>
 
-    <!-- Import jaka_kargo urdf file -->
-    <xacro:include filename="$(find jaka_kargo_description)/urdf/jaka_kargo.urdf" />
+    <!-- Import JAKA Kargo 50 urdf file -->
+    <xacro:include filename="$(find jaka_kargo50_description)/urdf/jaka_kargo50.urdf" />
 
     <!-- Import control_xacro -->
     <xacro:include filename="jaka_kargo.ros2_control.xacro" />

@@ -24,11 +24,16 @@ The system supports:
 - dual-arm robot control
 - External-axis / body control
 - AGV command / state bridging
-- MoveIt-based planning for arm-only, body-only, AGV-only, and full-robot trajectories.
+- MoveIt-based planning for arm-only, body-only, AGV-only, dual-arm and full-robot trajectories.
+
+> **Robot model:** the MoveIt configuration (`jaka_kargo_moveit_config`) uses the **Kargo 50** model from
+> `jaka_kargo50_description`. The Kargo 10 model in `jaka_kargo_description` is kept for the Isaac Sim
+> integration (its USD is still Kargo 10). Both models use the same joint names, but their geometry differs,
+> so `use_isaac_sim:=true` plans with the Kargo 50 model while Isaac Sim shows a Kargo 10.
 
 ## 🏁 Quick start 
 
-**Prereqs:** ROS 2 Humble , compiler with C++17, and JAKA K1 SDK library shipped in this workspace with its header files.
+**Prereqs:** ROS 2 Humble or Jazzy (the MoveIt demo and the reachability tool were tested on Jazzy), compiler with C++17, and JAKA K1 SDK library shipped in this workspace with its header files.
 
 ### 🔧 Build Instructions
 
@@ -48,7 +53,8 @@ jaka_kargo_ros2/
 ├── jaka_kargo_msgs              # custom ROS2 messages & services used by driver
 ├── jaka_kargo_moveit_config     # MoveIt2 configuration for planning groups (full-robot, left-arm, right-arm, body / external-axis, AGV)
 ├── jaka_kargo_planner           # MoveIt action server / trajectory bridge (FollowJointTrajectory)
-├── jaka_kargo_description       # URDFs + meshes + RViz configs
+├── jaka_kargo_description       # Kargo 10 URDF + meshes + RViz configs (used by Isaac Sim)
+├── jaka_kargo50_description     # Kargo 50 URDF + meshes + RViz config (used by MoveIt)
 ├── jaka_kargo_isaacsim          # Isaac Sim bridge / scripts and launch files
 └── README.md
 ```
@@ -225,7 +231,18 @@ Otherwise, coordinate navigation may fail because the AGV may not know its corre
 
 ### 4. jaka_kargo_moveit_config
 
-- XACRO, SRDF, joint limits and MoveIt controller configuration for: **left arm**, **right arm**, **body / external-axis**, **AGV**, and **full robot** controllers.
+- XACRO, SRDF, joint limits and MoveIt controller configuration for: **left arm**, **right arm**, **body / external-axis**, **AGV**, and **full robot** controllers, built on the Kargo 50 URDF.
+- Planning groups: `jaka_kargo_arm_l`, `jaka_kargo_arm_r`, `jaka_kargo_dual_arm` (both arms, the RViz default, so both TCP interactive markers appear), `jaka_kargo_body`, `jaka_kargo_agv`, `jaka_kargo_full_robot`.
+- `config/joint_limits.yaml`: acceleration limits are required by MoveIt's time parameterisation. The Kargo 50 arm velocity / effort / acceleration values are **placeholders** until the official Kargo 50 specifications are available.
+- `scripts/kargo50_reachability.py`: reachability study tool, see [Kargo 50 reachability study](#-kargo-50-reachability-study).
+
+### 4b. jaka_kargo50_description
+
+- Kargo 50 URDF (`urdf/jaka_kargo50.urdf`) and meshes, converted from the SolidWorks URDF export: link / joint names follow the Kargo 10 scheme (`arm_lj1`, `body_j1`, ...), AGV virtual joints (`agv_x`, `agv_y`, `agv_yaw`) and TCP frames `arm_l_tcp` / `arm_r_tcp` (link-7 flange face) are added.
+- View the model on its own:
+  ```bash
+  ros2 launch jaka_kargo50_description view_kargo50.launch.py
+  ```
 
 ### 5. jaka_kargo_isaacsim
 
@@ -584,33 +601,20 @@ ros2 service call /jaka_kargo_driver/agv_get_battery jaka_kargo_msgs/srv/AgvGetB
 
 ## 🧪 MoveIt Simulation Modes
 
-To support both RViz-only simulation and Isaac Sim integration, this project uses a modified `launches.py` from MoveIt2's `moveit_configs_utils`.  
+To support both RViz-only simulation and Isaac Sim integration, `jaka_kargo_moveit_config` ships a modified copy of MoveIt2's `moveit_configs_utils/launches.py` as `jaka_kargo_moveit_config/launch/jaka_kargo_launches.py`. The package's launch files import it directly, so the system MoveIt installation does **not** need to be patched.
 
 🛠️ **Modifications**:
 
 - Adds **use_rviz_sim** and **use_isaac_sim** arguments.
 - Determines whether fake controllers or Isaac Sim interfaces are spawned, based on the provided argument.
+- `robot_state_publisher` publishes the robot description built with these arguments (since Jazzy, `controller_manager` reads the `<hardware>` plugin from the `/robot_description` topic).
+- In simulation, `jaka_kargo_full_robot_controller` is not spawned (it would claim the same joints as the arm / body / AGV controllers); MoveIt executes full-robot trajectories through those controllers instead.
 
 ⚙️ **Setup**:
 
-- Replace the original `launches.py` from MoveIt2 with the modified version provided in **jaka_kargo_ros2** package.
-- Find the original file:  
-  ```bash
-  find /opt/ros/humble/ -name launches.py
-  ```
-- Backup the original:
-  ```bash
-  sudo cp /opt/ros/humble/lib/python3.10/site-packages/moveit_configs_utils/launches.py \
-        /opt/ros/humble/lib/python3.10/site-packages/moveit_configs_utils/launches.py.bak
-  ```
-- Replace it with the `launches.py` from this repo:
-  ```bash
-  sudo cp ~/JAKA_KARGO/jaka_kargo_ros2/launches.py \
-        /opt/ros/humble/lib/python3.10/site-packages/moveit_configs_utils/launches.py
-  ```
 - Source environments:
   ```bash
-  source /opt/ros/humble/setup.bash
+  source /opt/ros/$ROS_DISTRO/setup.bash
   source ~/JAKA_KARGO/jaka_kargo_ros2/install/setup.bash
   ```
 
@@ -736,3 +740,61 @@ To confirm the ROS bridge is active, check topics:
  You should see:
 - /isaac_joint_commands
 - /isaac_joint_states
+
+## 📐 Kargo 50 reachability study
+
+`jaka_kargo_moveit_config/scripts/kargo50_reachability.py` computes the region the arm flanges (`arm_l_tcp`, `arm_r_tcp`) can reach **without collision**, with the AGV base stationary and the torso (lift `body_j1`, waist `body_j2`) and all arm joints free within their URDF limits. Self-collisions and the floor are checked with MoveIt; contacts with the other arm are ignored, since it can move out of the way.
+
+### Results
+
+Stored in `kargo50_reachability/` (2 cm envelope; key-direction values optimised and collision-checked, ±1 mm). Horizontal values are measured past the edge of the base footprint in that direction; heights above the floor (wheel contact plane).
+
+| Direction | Max reach (both arms) | Reference |
+|---|---|---|
+| Up | 2.444 m | above the floor |
+| Front | 0.862 m | past the front edge of the base |
+| Back | 0.223 m | past the rear edge of the base |
+| Left / Right | 0.854 m | past that side edge of the base |
+| Down | reaches the floor | |
+
+- One arm alone reaches 0.172 m past the opposite side edge (only if the other arm moves out of the way).
+- Reachable volume: 7.62 m³ for both arms, 4.81 m³ per arm.
+- Values are for the bare flange; a tool adds its length in the direction it points.
+
+Files in `kargo50_reachability/`:
+
+| File | Content |
+|---|---|
+| `kargo50_reach.png` | top / side / front projections with reach arrows, polar and reach-vs-height plots, summary |
+| `kargo50_reach_3d.png` | 3D render of the envelope with reach arrows |
+| `kargo50_reach_viewer_*.png` | screenshots of the interactive viewer |
+| `kargo50_reach.json` | reach table (voxel and exact values) |
+| `kargo50_reach_extremes.json` | exact key-direction extremes with their joint values |
+| `kargo50_reach_{both,left,right}.stl` | envelope meshes (base_link frame) |
+| `kargo50_reach_voxels.npz`, `kargo50_reach_poses.npz` | voxel volumes and one collision-free pose per surface voxel |
+| `previous_3cm/` | the earlier 3 cm run |
+
+The interactive viewer (`kargo50_reach_viewer.html`, about 70 MB because it embeds the robot meshes) is not committed; generate it with the `viewer` command below. It shows the envelopes, reach arrows, height rings and the robot; the **Max-reach poses** toggle shows a ghost robot at each extreme, clicking the envelope poses the robot in a collision-free configuration reaching that point, and clicking a row of the reach table shows that max-reach pose. It loads three.js from jsDelivr, so it needs internet access.
+
+### Running it
+
+`compute` and `extremes` need a running `move_group` (for `/check_state_validity`); the other commands work offline.
+
+```bash
+# terminal 1: MoveIt backend (RViz optional)
+ros2 launch jaka_kargo_moveit_config demo.launch.py use_rviz_sim:=true
+
+# terminal 2
+S=$(ros2 pkg prefix jaka_kargo_moveit_config)/lib/jaka_kargo_moveit_config/kargo50_reachability.py
+python3 $S compute --out kargo50_reachability --resolution 0.02 --samples 12000000   # ~55 min at 2 cm (~10 min at 3 cm)
+python3 $S extremes --out kargo50_reachability      # exact key-direction reach (~1 min), redraws kargo50_reach.png
+python3 $S render   --out kargo50_reachability      # kargo50_reach_3d.png (VTK)
+python3 $S viewer   --out kargo50_reachability      # kargo50_reach_viewer.html (three.js)
+python3 $S report   --out kargo50_reachability      # rebuild the table and kargo50_reach.png
+python3 $S publish  --out kargo50_reachability      # envelopes as a MarkerArray on /kargo_reachability for RViz
+```
+
+In RViz, the `Reachability` display of the MoveIt config shows the published envelopes (`reach_both`; enable `reach_left` / `reach_right` in its namespaces).
+
+How it works: random torso + arm configurations (with extra samples near straight-arm poses and repeated perturbation of the outermost configurations) are pushed through the forward kinematics and voxelised; the outer layer of voxels is then peeled with MoveIt collision checks until every outer voxel has a collision-free configuration; the key-direction extremes are refined by optimisation from the best surface poses. Voxel values are accurate to half a voxel; the exact extremes to about 1 mm.
+

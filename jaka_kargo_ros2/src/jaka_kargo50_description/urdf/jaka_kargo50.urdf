@@ -1,0 +1,870 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- JAKA Kargo 50. Generated from the SolidWorks to URDF exporter output 'Kargo 50(urdf)':
+     names normalised to the Kargo 10 scheme, AGV virtual joints and TCP frames added,
+     placeholder effort/velocity limits set on the arm joints (export had 0). -->
+<robot name="jaka_kargo50">
+  <link name="world" />
+  <link name="agv_x_link" />
+  <link name="agv_xy_link" />
+  <joint name="agv_x" type="prismatic">
+    <origin xyz="0 0 0" rpy="0 0 0" />
+    <parent link="world" />
+    <child link="agv_x_link" />
+    <axis xyz="1 0 0" />
+    <limit lower="-20.0" upper="20.0" effort="1000" velocity="0.5" />
+  </joint>
+  <joint name="agv_y" type="prismatic">
+    <origin xyz="0 0 0" rpy="0 0 0" />
+    <parent link="agv_x_link" />
+    <child link="agv_xy_link" />
+    <axis xyz="0 1 0" />
+    <limit lower="-20.0" upper="20.0" effort="1000" velocity="0.5" />
+  </joint>
+  <joint name="agv_yaw" type="revolute">
+    <origin xyz="0 0 0" rpy="0 0 0" />
+    <parent link="agv_xy_link" />
+    <child link="base_link" />
+    <axis xyz="0 0 1" />
+    <limit lower="-3.1415926" upper="3.1415926" effort="1000" velocity="1.57" />
+  </joint>
+  <link name="base_link">
+    <inertial>
+      <origin xyz="-0.18785 0.0013703 0.2158" rpy="0 0 0" />
+      <mass value="247.99" />
+      <inertia ixx="20.79" ixy="-0.018479" ixz="-0.014358" iyy="22.62" iyz="-0.015978" izz="12.623" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="package://jaka_kargo50_description/meshes/base_link.STL" />
+      </geometry>
+      <material name="">
+        <color rgba="0.25098 0.25098 0.25098 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="package://jaka_kargo50_description/meshes/base_link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <link name="left_steering_wheel_link">
+    <inertial>
+      <origin xyz="-4.1192E-09 1.1169E-09 0.035534" rpy="0 0 0" />
+      <mass value="0.78534" />
+      <inertia ixx="0.0030894" ixy="-5.173E-11" ixz="-4.962E-11" iyy="0.0030942" iyz="-1.2472E-11" izz="0.00047499" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="package://jaka_kargo50_description/meshes/left_steering_wheel_link.STL" />
+      </geometry>
+      <material name="">
+        <color rgba="0.79216 0.81961 0.93333 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="package://jaka_kargo50_description/meshes/left_steering_wheel_link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="left_steering_wheel" type="revolute">
+    <origin xyz="0.19325 0.1975 -0.238" rpy="0 0 0" />
+    <parent link="base_link" />
+    <child link="left_steering_wheel_link" />
+    <axis xyz="0 0 -1" />
+    <limit lower="-6.2832" upper="6.2832" effort="6" velocity="5" />
+  </joint>
+  <link name="left_drive_wheel_link">
+    <inertial>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <mass value="0.79441" />
+      <inertia ixx="0.0012498" ixy="2.4074E-35" ixz="-2.0329E-20" iyy="0.0012498" iyz="5.1196E-21" izz="0.0022321" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="package://jaka_kargo50_description/meshes/left_drive_wheel_link.STL" />
+      </geometry>
+      <material name="">
+        <color rgba="0.79216 0.81961 0.93333 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="package://jaka_kargo50_description/meshes/left_drive_wheel_link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="left_drive_wheel" type="continuous">
+    <origin xyz="0 0 0" rpy="1.5708 0 0" />
+    <parent link="left_steering_wheel_link" />
+    <child link="left_drive_wheel_link" />
+    <axis xyz="0 0 1" />
+    <limit lower="0" upper="0" effort="9" velocity="20" />
+  </joint>
+  <link name="right_steering_wheel_link">
+    <inertial>
+      <origin xyz="-4.1192E-09 1.1169E-09 0.035534" rpy="0 0 0" />
+      <mass value="0.78534" />
+      <inertia ixx="0.0030894" ixy="-5.173E-11" ixz="-4.962E-11" iyy="0.0030942" iyz="-1.2472E-11" izz="0.00047499" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="package://jaka_kargo50_description/meshes/right_steering_wheel_link.STL" />
+      </geometry>
+      <material name="">
+        <color rgba="0.79216 0.81961 0.93333 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="package://jaka_kargo50_description/meshes/right_steering_wheel_link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="right_steering_wheel" type="revolute">
+    <origin xyz="-0.38675 -0.1975 -0.238" rpy="0 0 0" />
+    <parent link="base_link" />
+    <child link="right_steering_wheel_link" />
+    <axis xyz="0 0 -1" />
+    <limit lower="-6.2832" upper="6.2832" effort="6" velocity="5" />
+  </joint>
+  <link name="right_drive_wheel_link">
+    <inertial>
+      <origin xyz="1.1102E-16 -2.7756E-17 2.7756E-17" rpy="0 0 0" />
+      <mass value="0.79441" />
+      <inertia ixx="0.0012498" ixy="2.0329E-20" ixz="2.4167E-35" iyy="0.0022321" iyz="-5.2097E-20" izz="0.0012498" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="package://jaka_kargo50_description/meshes/right_drive_wheel_link.STL" />
+      </geometry>
+      <material name="">
+        <color rgba="0.79216 0.81961 0.93333 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="package://jaka_kargo50_description/meshes/right_drive_wheel_link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="right_drive_wheel" type="continuous">
+    <origin xyz="0 0 0" rpy="0 0 0" />
+    <parent link="right_steering_wheel_link" />
+    <child link="right_drive_wheel_link" />
+    <axis xyz="0 -1 0" />
+    <limit lower="0" upper="0" effort="9" velocity="20" />
+  </joint>
+  <link name="left_universal_wheel_link">
+    <inertial>
+      <origin xyz="0 -2.7756E-17 -0.020702" rpy="0 0 0" />
+      <mass value="0.39912" />
+      <inertia ixx="0.00047995" ixy="-3.3901E-21" ixz="-5.8587E-21" iyy="0.00047995" iyz="1.0558E-20" izz="0.00023989" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="package://jaka_kargo50_description/meshes/left_universal_wheel_link.STL" />
+      </geometry>
+      <material name="">
+        <color rgba="0.79216 0.81961 0.93333 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="package://jaka_kargo50_description/meshes/left_universal_wheel_link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="left_universal_wheel" type="continuous">
+    <origin xyz="-0.38675 0.1975 -0.238" rpy="0 0 0" />
+    <parent link="base_link" />
+    <child link="left_universal_wheel_link" />
+    <axis xyz="0 0 -1" />
+  </joint>
+  <link name="right_universal_wheel_link">
+    <inertial>
+      <origin xyz="0 2.7756E-17 -0.020702" rpy="0 0 0" />
+      <mass value="0.39912" />
+      <inertia ixx="0.00047995" ixy="-3.5982E-21" ixz="2.3512E-20" iyy="0.00047995" iyz="9.6964E-21" izz="0.00023989" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="package://jaka_kargo50_description/meshes/right_universal_wheel_link.STL" />
+      </geometry>
+      <material name="">
+        <color rgba="0.79216 0.81961 0.93333 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="package://jaka_kargo50_description/meshes/right_universal_wheel_link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="right_universal_wheel" type="continuous">
+    <origin xyz="0.19325 -0.1975 -0.238" rpy="0 0 0" />
+    <parent link="base_link" />
+    <child link="right_universal_wheel_link" />
+    <axis xyz="0 0 -1" />
+  </joint>
+  <link name="left_radar_link">
+    <inertial>
+      <origin xyz="0 2.7756E-17 -0.017565" rpy="0 0 0" />
+      <mass value="0.017116" />
+      <inertia ixx="2.4013E-06" ixy="5.2825E-37" ixz="1.7637E-21" iyy="2.4013E-06" iyz="-4.4689E-22" izz="1.3328E-06" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="package://jaka_kargo50_description/meshes/left_radar_link.STL" />
+      </geometry>
+      <material name="">
+        <color rgba="0.79216 0.81961 0.93333 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="package://jaka_kargo50_description/meshes/left_radar_link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="left_radar" type="fixed">
+    <origin xyz="-0.422950000000028 0.226199999999972 -0.001" rpy="0 0 0" />
+    <parent link="base_link" />
+    <child link="left_radar_link" />
+    <axis xyz="0 0 0" />
+  </joint>
+  <link name="right_radar_link">
+    <inertial>
+      <origin xyz="0 0 -0.017565" rpy="0 0 0" />
+      <mass value="0.017116" />
+      <inertia ixx="2.4013E-06" ixy="-1.6489E-37" ixz="-1.8994E-21" iyy="2.4013E-06" iyz="-1.1179E-22" izz="1.3328E-06" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="package://jaka_kargo50_description/meshes/right_radar_link.STL" />
+      </geometry>
+      <material name="">
+        <color rgba="0.79216 0.81961 0.93333 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="package://jaka_kargo50_description/meshes/right_radar_link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="right_radar" type="fixed">
+    <origin xyz="0.22944999999982 -0.226200000000232 -0.00100000000000006" rpy="0 0 0" />
+    <parent link="base_link" />
+    <child link="right_radar_link" />
+    <axis xyz="0 0 0" />
+  </joint>
+  <link name="body_j1_link">
+    <inertial>
+      <origin xyz="-0.0086632 0.0022033 0.0016201" rpy="0 0 0" />
+      <mass value="7.328" />
+      <inertia ixx="0.052906" ixy="-0.00015023" ixz="-6.6088E-05" iyy="0.039207" iyz="-1.4591E-05" izz="0.057191" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="package://jaka_kargo50_description/meshes/body_j1_link.STL" />
+      </geometry>
+      <material name="">
+        <color rgba="0.79216 0.81961 0.93333 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="package://jaka_kargo50_description/meshes/body_j1_link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="body_j1" type="prismatic">
+    <origin xyz="-0.03055 0 0.178" rpy="0 0 0" />
+    <parent link="base_link" />
+    <child link="body_j1_link" />
+    <axis xyz="0 0 1" />
+    <limit lower="0" upper="0.77" effort="1800" velocity="0.1" />
+  </joint>
+  <link name="body_j2_link">
+    <inertial>
+      <origin xyz="0.0051424 -0.2588 9.5747E-05" rpy="0 0 0" />
+      <mass value="12.763" />
+      <inertia ixx="0.12074" ixy="-0.0069097" ixz="-1.5988E-05" iyy="0.057423" iyz="5.8681E-06" izz="0.10989" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="package://jaka_kargo50_description/meshes/body_j2_link.STL" />
+      </geometry>
+      <material name="">
+        <color rgba="0.79216 0.81961 0.93333 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="package://jaka_kargo50_description/meshes/body_j2_link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="body_j2" type="revolute">
+    <origin xyz="0 0 0" rpy="-1.5708 0 0" />
+    <parent link="body_j1_link" />
+    <child link="body_j2_link" />
+    <axis xyz="0 0 1" />
+    <limit lower="0" upper="1.1345" effort="800" velocity="1.5708" />
+  </joint>
+  <link name="camera_1_link">
+    <inertial>
+      <origin xyz="-2.6339E-05 5.6889E-05 -0.012943" rpy="0 0 0" />
+      <mass value="0.08935" />
+      <inertia ixx="0.00010856" ixy="-8.721E-08" ixz="-1.0137E-08" iyy="1.0874E-05" iyz="5.9013E-08" izz="0.00010953" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="package://jaka_kargo50_description/meshes/camera_1_link.STL" />
+      </geometry>
+      <material name="">
+        <color rgba="1 1 1 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="package://jaka_kargo50_description/meshes/camera_1_link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="camera_1" type="fixed">
+    <origin xyz="0.107499421124965 -0.152000259574804 0" rpy="1.5707963267949 0 1.5707963267949" />
+    <parent link="body_j2_link" />
+    <child link="camera_1_link" />
+    <axis xyz="0 0 0" />
+  </joint>
+  <link name="body_j3_link">
+    <inertial>
+      <origin xyz="-4.9255E-05 -0.00060106 0.050077" rpy="0 0 0" />
+      <mass value="0.81199" />
+      <inertia ixx="0.0031075" ixy="-8.8829E-06" ixz="1.9102E-06" iyy="0.0030043" iyz="2.3057E-05" izz="0.00063752" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="package://jaka_kargo50_description/meshes/body_j3_link.STL" />
+      </geometry>
+      <material name="">
+        <color rgba="0.79216 0.81961 0.93333 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="package://jaka_kargo50_description/meshes/body_j3_link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="body_j3" type="revolute">
+    <origin xyz="0 -0.4355 0" rpy="-1.5708 0 3.1416" />
+    <parent link="body_j2_link" />
+    <child link="body_j3_link" />
+    <axis xyz="0 0 -1" />
+    <limit lower="-1.5707" upper="1.5707" effort="19" velocity="1.5708" />
+  </joint>
+  <link name="body_j4_link">
+    <inertial>
+      <origin xyz="0.032592 0.011047 0.0051553" rpy="0 0 0" />
+      <mass value="0.62346" />
+      <inertia ixx="0.00318" ixy="-6.7913E-05" ixz="3.9489E-06" iyy="0.0026158" iyz="2.9362E-06" izz="0.0017965" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="package://jaka_kargo50_description/meshes/body_j4_link.STL" />
+      </geometry>
+      <material name="">
+        <color rgba="0.79216 0.81961 0.93333 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="package://jaka_kargo50_description/meshes/body_j4_link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="body_j4" type="revolute">
+    <origin xyz="0 0 0.095" rpy="1.6532 -1.5708 0" />
+    <parent link="body_j3_link" />
+    <child link="body_j4_link" />
+    <axis xyz="0 0 -1" />
+    <limit lower="-0.3491" upper="0.7854" effort="19" velocity="1.5708" />
+  </joint>
+  <link name="camera_2_link">
+    <inertial>
+      <origin xyz="-2.6339E-05 5.6889E-05 -0.012943" rpy="0 0 0" />
+      <mass value="0.08935" />
+      <inertia ixx="0.00010856" ixy="-8.721E-08" ixz="-1.0137E-08" iyy="1.0874E-05" iyz="5.9013E-08" izz="0.00010953" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="package://jaka_kargo50_description/meshes/camera_2_link.STL" />
+      </geometry>
+      <material name="">
+        <color rgba="1 1 1 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="package://jaka_kargo50_description/meshes/camera_2_link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="camera_2" type="fixed">
+    <origin xyz="0.053 0.06 0.0047019" rpy="1.5708 0 -3.1416" />
+    <parent link="body_j4_link" />
+    <child link="camera_2_link" />
+    <axis xyz="0 0 0" />
+  </joint>
+  <link name="arm_rj1_link">
+    <inertial>
+      <origin xyz="-4.3334E-06 -3.8673E-05 0.23547" rpy="0 0 0" />
+      <mass value="3.7407" />
+      <inertia ixx="0.025722" ixy="2.4863E-07" ixz="-3.3726E-07" iyy="0.027474" iyz="-2.393E-06" izz="0.0094428" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="package://jaka_kargo50_description/meshes/arm_rj1_link.STL" />
+      </geometry>
+      <material name="">
+        <color rgba="0.56863 0.56863 0.56863 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="package://jaka_kargo50_description/meshes/arm_rj1_link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="arm_rj1" type="revolute">
+    <origin xyz="-0.00194228634060054 -0.325 -0.0549999999993854" rpy="2.61800595754105 0.00373470686847391 1.57726510403219" />
+    <parent link="body_j2_link" />
+    <child link="arm_rj1_link" />
+    <axis xyz="0 0 -1" />
+    <limit lower="-6.28" upper="6.28" effort="150" velocity="1.5708" />
+  </joint>
+  <link name="arm_rj2_link">
+    <inertial>
+      <origin xyz="0.00015736 -0.036472 -0.0014264" rpy="0 0 0" />
+      <mass value="2.3197" />
+      <inertia ixx="0.010653" ixy="2.3465E-05" ixz="1.1028E-05" iyy="0.0052665" iyz="-0.0025332" izz="0.011522" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="package://jaka_kargo50_description/meshes/arm_rj2_link.STL" />
+      </geometry>
+      <material name="">
+        <color rgba="0.79216 0.81961 0.93333 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="package://jaka_kargo50_description/meshes/arm_rj2_link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="arm_rj2" type="revolute">
+    <origin xyz="0 0 0.302000006535766" rpy="-1.5707963267949 -0.00431243127359426 -3.14159265358979" />
+    <parent link="arm_rj1_link" />
+    <child link="arm_rj2_link" />
+    <axis xyz="0 0 1" />
+    <limit lower="-2.09" upper="2.09" effort="150" velocity="1.5708" />
+  </joint>
+  <link name="arm_rj3_link">
+    <inertial>
+      <origin xyz="0.0048479 6.4456E-07 0.2714" rpy="0 0 0" />
+      <mass value="2.5499" />
+      <inertia ixx="0.018515" ixy="-1.7194E-07" ixz="6.9843E-05" iyy="0.019128" iyz="1.4235E-07" izz="0.0044492" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="package://jaka_kargo50_description/meshes/arm_rj3_link.STL" />
+      </geometry>
+      <material name="">
+        <color rgba="0.56863 0.56863 0.56863 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="package://jaka_kargo50_description/meshes/arm_rj3_link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="arm_rj3" type="revolute">
+    <origin xyz="0 0 0" rpy="1.5707963267949 0 0.00431243127359426" />
+    <parent link="arm_rj2_link" />
+    <child link="arm_rj3_link" />
+    <axis xyz="0 0 -1" />
+    <limit lower="-6.28" upper="6.28" effort="80" velocity="2.0944" />
+  </joint>
+  <link name="arm_rj4_link">
+    <inertial>
+      <origin xyz="-0.002014 -0.026712 -0.0014917" rpy="0 0 0" />
+      <mass value="1.2538" />
+      <inertia ixx="0.0061546" ixy="-9.9699E-05" ixz="-2.0905E-05" iyy="0.0044542" iyz="-2.8229E-05" izz="0.003993" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="package://jaka_kargo50_description/meshes/arm_rj4_link.STL" />
+      </geometry>
+      <material name="">
+        <color rgba="0.79216 0.81961 0.93333 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="package://jaka_kargo50_description/meshes/arm_rj4_link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="arm_rj4" type="revolute">
+    <origin xyz="0 0 0.360000519927772" rpy="-1.5707963267949 0 -3.13412318775975" />
+    <parent link="arm_rj3_link" />
+    <child link="arm_rj4_link" />
+    <axis xyz="0 0 -1" />
+    <limit lower="-2.44" upper="1.04" effort="80" velocity="2.0944" />
+  </joint>
+  <link name="arm_rj5_link">
+    <inertial>
+      <origin xyz="8.1899E-07 1.0771E-05 0.21646" rpy="0 0 0" />
+      <mass value="2.0979" />
+      <inertia ixx="0.010781" ixy="3.8218E-07" ixz="-3.2591E-08" iyy="0.0092349" iyz="-3.4848E-06" izz="0.0045402" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="package://jaka_kargo50_description/meshes/arm_rj5_link.STL" />
+      </geometry>
+      <material name="">
+        <color rgba="0.79216 0.81961 0.93333 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="package://jaka_kargo50_description/meshes/arm_rj5_link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="arm_rj5" type="revolute">
+    <origin xyz="0 0 0" rpy="1.5707963267949 0 0" />
+    <parent link="arm_rj4_link" />
+    <child link="arm_rj5_link" />
+    <axis xyz="0 0 -1" />
+    <limit lower="-6.28" upper="6.28" effort="30" velocity="2.618" />
+  </joint>
+  <link name="arm_rj6_link">
+    <inertial>
+      <origin xyz="0.018996 -3.5845E-07 -0.00011758" rpy="0 0 0" />
+      <mass value="0.77315" />
+      <inertia ixx="0.0010015" ixy="-1.9224E-08" ixz="-3.1355E-07" iyy="0.0010878" iyz="-2.4701E-08" izz="0.0010522" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="package://jaka_kargo50_description/meshes/arm_rj6_link.STL" />
+      </geometry>
+      <material name="">
+        <color rgba="0.56863 0.56863 0.56863 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="package://jaka_kargo50_description/meshes/arm_rj6_link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="arm_rj6" type="revolute">
+    <origin xyz="-0.0156804220584118 0.000237396352683127 0.357702420679661" rpy="-1.57079530185033 0 0" />
+    <parent link="arm_rj5_link" />
+    <child link="arm_rj6_link" />
+    <axis xyz="0 0 -1" />
+    <limit lower="-1.04" upper="1.04" effort="30" velocity="2.618" />
+  </joint>
+  <link name="arm_rj7_link">
+    <inertial>
+      <origin xyz="0.065026 4.9953E-05 0.010915" rpy="0 0 0" />
+      <mass value="0.68236" />
+      <inertia ixx="0.0013194" ixy="-3.9204E-06" ixz="-0.00020589" iyy="0.0028722" iyz="-3.2599E-07" izz="0.0022349" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="package://jaka_kargo50_description/meshes/arm_rj7_link.STL" />
+      </geometry>
+      <material name="">
+        <color rgba="0.79216 0.81961 0.93333 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="package://jaka_kargo50_description/meshes/arm_rj7_link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="arm_rj7" type="revolute">
+    <origin xyz="0 0 0" rpy="-1.5707963267949 0 -1.5707963267949" />
+    <parent link="arm_rj6_link" />
+    <child link="arm_rj7_link" />
+    <axis xyz="0.000283054071854867 -0.000163421537992916 -0.999999946586895" />
+    <limit lower="-1.57" upper="1.57" effort="30" velocity="2.618" />
+  </joint>
+  <link name="arm_lj1_link">
+    <inertial>
+      <origin xyz="4.3447E-06 3.6683E-05 0.23548" rpy="0 0 0" />
+      <mass value="3.7405" />
+      <inertia ixx="0.025722" ixy="2.9608E-07" ixz="3.5638E-07" iyy="0.027474" iyz="2.3408E-06" izz="0.0094425" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="package://jaka_kargo50_description/meshes/arm_lj1_link.STL" />
+      </geometry>
+      <material name="">
+        <color rgba="0.56863 0.56863 0.56863 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="package://jaka_kargo50_description/meshes/arm_lj1_link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="arm_lj1" type="revolute">
+    <origin xyz="-0.00194228634030938 -0.325 0.0550000000004418" rpy="-0.523598775598298 0 -1.57079632679489" />
+    <parent link="body_j2_link" />
+    <child link="arm_lj1_link" />
+    <axis xyz="0 0 -1" />
+    <limit lower="-6.28" upper="6.28" effort="150" velocity="1.5708" />
+  </joint>
+  <link name="arm_lj2_link">
+    <inertial>
+      <origin xyz="-6.3559E-08 -0.036472 -0.0014268" rpy="0 0 0" />
+      <mass value="2.3197" />
+      <inertia ixx="0.010653" ixy="-3.348E-09" ixz="7.6986E-08" iyy="0.0052664" iyz="-0.0025332" izz="0.011522" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="package://jaka_kargo50_description/meshes/arm_lj2_link.STL" />
+      </geometry>
+      <material name="">
+        <color rgba="0.79216 0.81961 0.93333 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="package://jaka_kargo50_description/meshes/arm_lj2_link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="arm_lj2" type="revolute">
+    <origin xyz="0 0 0.30200000653577" rpy="-1.5707963267949 0 0" />
+    <parent link="arm_lj1_link" />
+    <child link="arm_lj2_link" />
+    <axis xyz="0 0 1" />
+    <limit lower="-2.09" upper="2.09" effort="150" velocity="1.5708" />
+  </joint>
+  <link name="arm_lj3_link">
+    <inertial>
+      <origin xyz="0.0048479 1.2837E-06 0.2714" rpy="0 0 0" />
+      <mass value="2.5499" />
+      <inertia ixx="0.018515" ixy="-2.1345E-07" ixz="6.9822E-05" iyy="0.019128" iyz="1.3627E-07" izz="0.0044492" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="package://jaka_kargo50_description/meshes/arm_lj3_link.STL" />
+      </geometry>
+      <material name="">
+        <color rgba="0.56863 0.56863 0.56863 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="package://jaka_kargo50_description/meshes/arm_lj3_link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="arm_lj3" type="revolute">
+    <origin xyz="0 0 0" rpy="1.5707963267949 0 0" />
+    <parent link="arm_lj2_link" />
+    <child link="arm_lj3_link" />
+    <axis xyz="0 0 -1" />
+    <limit lower="-6.28" upper="6.28" effort="80" velocity="2.0944" />
+  </joint>
+  <link name="arm_lj4_link">
+    <inertial>
+      <origin xyz="0.0020031 -0.026712 0.0015073" rpy="0 0 0" />
+      <mass value="1.2538" />
+      <inertia ixx="0.0061547" ixy="9.9488E-05" ixz="-4.7395E-06" iyy="0.0044541" iyz="2.9027E-05" izz="0.0039928" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="package://jaka_kargo50_description/meshes/arm_lj4_link.STL" />
+      </geometry>
+      <material name="">
+        <color rgba="0.79216 0.81961 0.93333 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="package://jaka_kargo50_description/meshes/arm_lj4_link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="arm_lj4" type="revolute">
+    <origin xyz="0 0 0.360000554100834" rpy="-1.57079632502058 0 0" />
+    <parent link="arm_lj3_link" />
+    <child link="arm_lj4_link" />
+    <axis xyz="0 0 -1" />
+    <limit lower="-1.04" upper="2.44" effort="80" velocity="2.0944" />
+  </joint>
+  <link name="arm_lj5_link">
+    <inertial>
+      <origin xyz="1.1114E-06 1.1065E-05 0.21646" rpy="0 0 0" />
+      <mass value="2.0979" />
+      <inertia ixx="0.010781" ixy="3.8213E-07" ixz="-3.2678E-08" iyy="0.0092349" iyz="-3.4861E-06" izz="0.0045402" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="package://jaka_kargo50_description/meshes/arm_lj5_link.STL" />
+      </geometry>
+      <material name="">
+        <color rgba="0.79216 0.81961 0.93333 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="package://jaka_kargo50_description/meshes/arm_lj5_link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="arm_lj5" type="revolute">
+    <origin xyz="0 0 0" rpy="1.57079666121644 0 0" />
+    <parent link="arm_lj4_link" />
+    <child link="arm_lj5_link" />
+    <axis xyz="0 0 -0.999999999999943" />
+    <limit lower="-6.28" upper="6.28" effort="30" velocity="2.618" />
+  </joint>
+  <link name="arm_lj6_link">
+    <inertial>
+      <origin xyz="-0.012381 -3.5844E-07 -0.00012394" rpy="0 0 0" />
+      <mass value="0.77315" />
+      <inertia ixx="0.0010015" ixy="-1.9224E-08" ixz="-3.1355E-07" iyy="0.0010878" iyz="-2.4701E-08" izz="0.0010522" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="package://jaka_kargo50_description/meshes/arm_lj6_link.STL" />
+      </geometry>
+      <material name="">
+        <color rgba="0.56863 0.56863 0.56863 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="package://jaka_kargo50_description/meshes/arm_lj6_link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="arm_lj6" type="revolute">
+    <origin xyz="0.0156807140045654 0.000256217239962539 0.357698111508313" rpy="-1.57079563804614 0 0" />
+    <parent link="arm_lj5_link" />
+    <child link="arm_lj6_link" />
+    <axis xyz="0 0 1" />
+    <limit lower="-1.04" upper="1.04" effort="30" velocity="2.618" />
+  </joint>
+  <link name="arm_lj7_link">
+    <inertial>
+      <origin xyz="0.065026 0.00030271 -0.020446" rpy="0 0 0" />
+      <mass value="0.68236" />
+      <inertia ixx="0.0013194" ixy="-4.055E-06" ixz="-0.00020588" iyy="0.0028722" iyz="-7.4262E-07" izz="0.0022349" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="package://jaka_kargo50_description/meshes/arm_lj7_link.STL" />
+      </geometry>
+      <material name="">
+        <color rgba="0.79216 0.81961 0.93333 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="package://jaka_kargo50_description/meshes/arm_lj7_link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="arm_lj7" type="revolute">
+    <origin xyz="0 0 0" rpy="-1.57046948400321 0 -1.5707963269624" />
+    <parent link="arm_lj6_link" />
+    <child link="arm_lj7_link" />
+    <axis xyz="0 0 1" />
+    <limit lower="-1.57" upper="1.57" effort="30" velocity="2.618" />
+  </joint>
+  <link name="arm_l_tcp" />
+  <joint name="arm_l_tcp_joint" type="fixed">
+    <origin xyz="0.1403 0 0" rpy="0 1.5707963267949 0" />
+    <parent link="arm_lj7_link" />
+    <child link="arm_l_tcp" />
+  </joint>
+  <link name="arm_r_tcp" />
+  <joint name="arm_r_tcp_joint" type="fixed">
+    <origin xyz="0.1403 0 0" rpy="0 1.5707963267949 0" />
+    <parent link="arm_rj7_link" />
+    <child link="arm_r_tcp" />
+  </joint>
+</robot>

@@ -1,0 +1,90 @@
+{
+  "references": {
+    "heights": "above the floor (wheel contact plane, base_link z = -0.313)",
+    "horizontal": "distance past the base footprint edge in that direction (base: x -0.517..0.324, y -0.321..0.321 in base_link)",
+    "base_link_frame": "+x forward, +y left, +z up; origin 0.313 m above the floor"
+  },
+  "end_point": "arm_l_tcp / arm_r_tcp (link-7 flange face)",
+  "moving_joints": "body_j1, body_j2 and arm j1..j7 within URDF limits; AGV and head fixed",
+  "resolution_m": 0.03,
+  "values_are": "voxel centres, +-0.015 m",
+  "samples_per_arm": 4000000,
+  "collision_checks": 360487,
+  "reach_m": {
+    "left": {
+      "volume_m3": 4.85,
+      "highest_above_floor": 2.428,
+      "lowest_above_floor": -0.002,
+      "front_beyond_base_front_edge": 0.871,
+      "back_beyond_base_rear_edge": 0.208,
+      "left_beyond_base_left_edge": 0.854,
+      "right_beyond_base_right_edge": 0.185,
+      "base_link_frame": {
+        "x_max": 1.195,
+        "x_min": -0.725,
+        "y_max": 1.175,
+        "y_min": -0.505,
+        "z_max": 2.115,
+        "z_min": -0.315
+      },
+      "max_distance_from_shoulder_at_zero_pose": 1.698
+    },
+    "right": {
+      "volume_m3": 4.853,
+      "highest_above_floor": 2.458,
+      "lowest_above_floor": -0.002,
+      "front_beyond_base_front_edge": 0.871,
+      "back_beyond_base_rear_edge": 0.208,
+      "left_beyond_base_left_edge": 0.164,
+      "right_beyond_base_right_edge": 0.845,
+      "base_link_frame": {
+        "x_max": 1.195,
+        "x_min": -0.725,
+        "y_max": 0.485,
+        "y_min": -1.165,
+        "z_max": 2.145,
+        "z_min": -0.315
+      },
+      "max_distance_from_shoulder_at_zero_pose": 1.698
+    },
+    "both": {
+      "volume_m3": 7.693,
+      "highest_above_floor": 2.458,
+      "lowest_above_floor": -0.002,
+      "front_beyond_base_front_edge": 0.871,
+      "back_beyond_base_rear_edge": 0.208,
+      "left_beyond_base_left_edge": 0.854,
+      "right_beyond_base_right_edge": 0.845,
+      "base_link_frame": {
+        "x_max": 1.195,
+        "x_min": -0.725,
+        "y_max": 1.175,
+        "y_min": -1.165,
+        "z_max": 2.145,
+        "z_min": -0.315
+      }
+    }
+  },
+  "exact_key_direction_reach_m": {
+    "front": {
+      "value": 0.8615,
+      "arm": "left"
+    },
+    "back": {
+      "value": 0.2226,
+      "arm": "left"
+    },
+    "left": {
+      "value": 0.8544,
+      "arm": "left"
+    },
+    "right": {
+      "value": 0.8544,
+      "arm": "right"
+    },
+    "up": {
+      "value": 2.4443,
+      "arm": "left"
+    }
+  }
+}

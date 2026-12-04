@@ -1,6 +1,6 @@
 import os
 import xacro
-from launch import LaunchDescription
+from launch import LaunchDescription, LaunchDescriptionSource
 from launch.actions import (
     DeclareLaunchArgument,
     IncludeLaunchDescription,
@@ -27,6 +27,18 @@ from moveit_configs_utils.launch_utils import (
 from ament_index_python.packages import get_package_share_directory
 from moveit_configs_utils.moveit_configs_builder import MoveItConfigsBuilder
 from launch.event_handlers import OnProcessExit
+
+
+# Controllers that only exist on the real robot (served by jaka_kargo_planner). In simulation
+# MoveIt splits full-robot trajectories across the arm/body/AGV controllers instead.
+SIM_EXCLUDED_CONTROLLERS = ["jaka_kargo_full_robot_controller"]
+
+
+def _is_sim(context):
+    return any(
+        LaunchConfiguration(arg, default="false").perform(context).lower() == "true"
+        for arg in ("use_rviz_sim", "use_isaac_sim")
+    )
 
 
 def generate_rsp_launch(moveit_config):
@@ -133,6 +145,10 @@ def generate_spawn_controllers_launch(moveit_config):
         "moveit_simple_controller_manager", {}
     ).get("controller_names", [])
     ld = LaunchDescription()
+    # Only used in RViz / Isaac simulation (ros2_control). There, the full-robot controller
+    # claims the same command interfaces as the arm/body/AGV controllers and can never be
+    # activated alongside them, so it is not spawned (see SIM_EXCLUDED_CONTROLLERS).
+    controller_names = [c for c in controller_names if c not in SIM_EXCLUDED_CONTROLLERS]
     for controller in controller_names + ["joint_state_broadcaster"]:
         ld.add_action(
             Node(
@@ -260,20 +276,35 @@ def generate_move_group_launch(moveit_config):
         {"use_sim_time": True},
     ]
 
-    add_debuggable_node(
-        ld,
-        package="moveit_ros_move_group",
-        executable="move_group",
-        commands_file=str(moveit_config.package_path / "launch" / "gdb_settings.gdb"),
-        output="screen",
-        parameters=move_group_params,
-        extra_debug_args=["--debug"],
-        # Set the display variable, in case OpenGL code is used internally
-        additional_env={"DISPLAY": os.environ.get("DISPLAY", "")},
-        remappings=[
-            ("joint_states", LaunchConfiguration("joint_states_topic")),
-        ],
-    )
+    def add_move_group(context):
+        params = list(move_group_params)
+        if _is_sim(context):
+            controller_names = moveit_config.trajectory_execution.get(
+                "moveit_simple_controller_manager", {}
+            ).get("controller_names", [])
+            params.append({
+                "moveit_simple_controller_manager.controller_names": [
+                    c for c in controller_names if c not in SIM_EXCLUDED_CONTROLLERS
+                ]
+            })
+        node_ld = LaunchDescription()
+        add_debuggable_node(
+            node_ld,
+            package="moveit_ros_move_group",
+            executable="move_group",
+            commands_file=str(moveit_config.package_path / "launch" / "gdb_settings.gdb"),
+            output="screen",
+            parameters=params,
+            extra_debug_args=["--debug"],
+            # Set the display variable, in case OpenGL code is used internally
+            additional_env={"DISPLAY": os.environ.get("DISPLAY", "")},
+            remappings=[
+                ("joint_states", LaunchConfiguration("joint_states_topic", default="/joint_states")),
+            ],
+        )
+        return node_ld.entities
+
+    ld.add_action(OpaqueFunction(function=add_move_group))
 
     return ld
 
@@ -384,12 +415,13 @@ def generate_demo_launch(moveit_config, launch_package_path=None):
             )
         )
 
-    # Given the published joint states, publish tf for the robot links
+    # Given the published joint states, publish tf for the robot links.
+    # robot_state_publisher must publish the description built with the use_rviz_sim /
+    # use_isaac_sim mappings: since Jazzy, controller_manager reads the URDF (including the
+    # <hardware><plugin> selected by those mappings) from the /robot_description topic.
     ld.add_action(
         IncludeLaunchDescription(
-            PythonLaunchDescriptionSource(
-                str(launch_package_path / "launch/rsp.launch.py")
-            ),
+            LaunchDescriptionSource(generate_rsp_launch(moveit_config)),
             launch_arguments={
                 "joint_states_topic": joint_states_topic,
             }.items(),

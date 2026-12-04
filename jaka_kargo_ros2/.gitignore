@@ -1,0 +1,7 @@
+build/*
+install/*
+log/*
+__pycache__/
+# interactive reachability viewers embed the robot meshes (~70 MB each); regenerate with
+# kargo50_reachability.py viewer
+kargo50_reachability/**/*.html
