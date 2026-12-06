@@ -857,13 +857,15 @@
   </joint>
   <link name="arm_l_tcp" />
   <joint name="arm_l_tcp_joint" type="fixed">
-    <origin xyz="0.1403 0 0" rpy="0 1.5707963267949 0" />
+    <!-- centre of the link-7 flange face (measured on the mesh), z axis = flange normal -->
+    <origin xyz="0.1403 0 -0.0157" rpy="0 1.5707963267949 0" />
     <parent link="arm_lj7_link" />
     <child link="arm_l_tcp" />
   </joint>
   <link name="arm_r_tcp" />
   <joint name="arm_r_tcp_joint" type="fixed">
-    <origin xyz="0.1403 0 0" rpy="0 1.5707963267949 0" />
+    <!-- centre of the link-7 flange face (measured on the mesh), z axis = flange normal -->
+    <origin xyz="0.1403 0 0.0157" rpy="0 1.5707963267949 0" />
     <parent link="arm_rj7_link" />
     <child link="arm_r_tcp" />
   </joint>
