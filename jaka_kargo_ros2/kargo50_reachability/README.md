@@ -258,7 +258,7 @@ It reuses A's sampling and file layout (so `report` and `viewer` work on its out
 ```
 kargo50_reachability/
 ├── README.md, requirements.txt
-├── slides/                       kargo50_reach_methods.png (short), kargo50_reach_methods_detail.png
+├── slides/                       kargo50_reach_methods.png (short), _detail.png, _full.png (most detailed)
 ├── free_space/                   A: results of the 2 cm run; previous_3cm/ = earlier 3 cm run
 ├── rack_qr_lab_mock/
 │   ├── picking/                  B: figure, viewer, screenshots
@@ -271,7 +271,7 @@ kargo50_reachability/
     ├── step_to_obstacle.py                                           rack STEP -> obstacle.json/.stl
     ├── picking/                  B: pink_ik.py, oriented_gap.py, merge_passes.py, plot_oriented.py,
     │                                oriented_viewer.py (+ template), run_all_gaps.sh
-    ├── slides/                   methods_slide.py, methods_slide_detail.py
+    ├── slides/                   methods_slide.py, methods_slide_detail.py, methods_slide_full.py
     └── tools/                    backends.sh, screenshot_gap_viewer.mjs, screenshot_rack_viewer.mjs
 ```
 
@@ -284,6 +284,7 @@ meshes in `picking/runs/*/obstacle.stl` (8 MB each; `run_all_gaps.sh` regenerate
 |---|---|
 | `slides/kargo50_reach_methods.png` | The one-slide overview above (about 30 s to read) |
 | `slides/kargo50_reach_methods_detail.png` | A second slide with more method detail: each step, its key number, and the results |
+| `slides/kargo50_reach_methods_full.png` | The original, most detailed slide: every step with its counts and run times, plus the supplementary rack run |
 | `free_space/kargo50_reach.png`, `kargo50_reach_3d.png`, `kargo50_reach.json`, `kargo50_reach_extremes.json`, `*.stl`, `*.npz` | A, free space (2 cm) |
 | `free_space/kargo50_reach_viewer.html`, `kargo50_reach_viewer_*.png` | A: three.js viewer, click to pose (HTML local only), and its screenshots |
 | `free_space/previous_3cm/` | Earlier 3 cm free-space run |
@@ -303,6 +304,6 @@ Extra Python packages: `requirements.txt` (Pink for B, gmsh for the STEP convers
 
 - **A (free space):** `python3 kargo50_reachability/scripts/kargo50_reachability.py compute|extremes|report|render|viewer|publish`. Results go to `kargo50_reachability/free_space/` by default; see the Reachability section of the top-level README.
 - **B (picking):** `kargo50_reachability/scripts/picking/run_all_gaps.sh` with `PY` set to the Python that has Pink (and `PY_GMSH` to one with gmsh, if different). It places the rack at each gap, starts 32 backends, runs both passes for all four gaps in parallel, merges them and rebuilds the figure and viewer (about 40 min). The figure and viewer alone: `scripts/picking/plot_oriented.py` and `oriented_viewer.py --default 2` (no ROS backends needed).
-- **Slides:** `python3 kargo50_reachability/scripts/slides/methods_slide.py` and `methods_slide_detail.py` (read `free_space/` and `picking/runs/`).
+- **Slides:** `python3 kargo50_reachability/scripts/slides/methods_slide.py`, `methods_slide_detail.py` and `methods_slide_full.py` (read `free_space/`, `picking/runs/` and, for the full slide, `supplementary_any_orientation/`).
 - **Supplementary:** `scripts/step_to_obstacle.py Rack_QR_lab_mock.STEP --out <folder>`, start backends, then `scripts/kargo50_obstacle_reach.py compute --out <folder> --box-domains … --mesh-domains …` and `bays --out <folder>`.
 - **Screenshots:** `node scripts/tools/screenshot_gap_viewer.mjs <viewer.html> <output prefix>` (see the file header for the browser it needs).
