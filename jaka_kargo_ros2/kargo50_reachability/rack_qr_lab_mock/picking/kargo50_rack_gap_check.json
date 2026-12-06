@@ -1,0 +1,299 @@
+{
+ "note": "right arm, flange square to the rack face, gripper level (joint-7 axis vertical, upright or upside down), straight in, robot may slide sideways; 5 cm cells",
+ "gaps_cm": [
+  2.0,
+  10.0,
+  20.0,
+  30.0
+ ],
+ "bays": [
+  "Floor bay",
+  "Shelf 1",
+  "Shelf 2",
+  "Shelf 3"
+ ],
+ "share_of_volume_pct": [
+  [
+   43.6,
+   60.7,
+   62.5,
+   54.8
+  ],
+  [
+   62.2,
+   63.6,
+   63.6,
+   58.3
+  ],
+  [
+   53.2,
+   52.4,
+   51.9,
+   47.1
+  ],
+  [
+   36.9,
+   35.0,
+   29.2,
+   20.1
+  ]
+ ],
+ "face_reaching_back_pct": [
+  [
+   0.0,
+   61.6,
+   63.6,
+   35.4
+  ],
+  [
+   56.6,
+   63.6,
+   63.6,
+   63.6
+  ],
+  [
+   47.5,
+   49.5,
+   49.5,
+   35.4
+  ],
+  [
+   0.0,
+   0.0,
+   0.0,
+   0.0
+  ]
+ ],
+ "face_flange_enters_pct": [
+  [
+   58.1,
+   63.6,
+   63.6,
+   63.6
+  ],
+  [
+   63.6,
+   63.6,
+   63.6,
+   63.6
+  ],
+  [
+   63.6,
+   63.6,
+   63.6,
+   63.6
+  ],
+  [
+   62.2,
+   62.2,
+   62.2,
+   54.4
+  ]
+ ],
+ "runs": [
+  {
+   "gap_m": 0.02,
+   "passes": [
+    "L1",
+    "L2"
+   ],
+   "bays": [
+    {
+     "name": "floor bay",
+     "right": 0.436,
+     "depth_90pct_covered": 0.0,
+     "max_depth": 0.5,
+     "face_back_pct": 0.0,
+     "face_enter_pct": 58.1
+    },
+    {
+     "name": "shelf 1",
+     "right": 0.622,
+     "depth_90pct_covered": 0.0,
+     "max_depth": 0.6,
+     "face_back_pct": 56.6,
+     "face_enter_pct": 63.6
+    },
+    {
+     "name": "shelf 2",
+     "right": 0.532,
+     "depth_90pct_covered": 0.0,
+     "max_depth": 0.6,
+     "face_back_pct": 47.5,
+     "face_enter_pct": 63.6
+    },
+    {
+     "name": "shelf 3",
+     "right": 0.369,
+     "depth_90pct_covered": 0.0,
+     "max_depth": 0.4,
+     "face_back_pct": 0.0,
+     "face_enter_pct": 62.2
+    },
+    {
+     "name": "shelf 4 (top of rack)",
+     "right": 0.0,
+     "depth_90pct_covered": 0.0,
+     "max_depth": 0.0,
+     "face_back_pct": 0.0,
+     "face_enter_pct": 0.0
+    }
+   ],
+   "rows_improved_by_last_pass": 71,
+   "cells_added_by_last_pass": 121
+  },
+  {
+   "gap_m": 0.1,
+   "passes": [
+    "L1",
+    "L2"
+   ],
+   "bays": [
+    {
+     "name": "floor bay",
+     "right": 0.607,
+     "depth_90pct_covered": 0.0,
+     "max_depth": 0.6,
+     "face_back_pct": 61.6,
+     "face_enter_pct": 63.6
+    },
+    {
+     "name": "shelf 1",
+     "right": 0.636,
+     "depth_90pct_covered": 0.0,
+     "max_depth": 0.6,
+     "face_back_pct": 63.6,
+     "face_enter_pct": 63.6
+    },
+    {
+     "name": "shelf 2",
+     "right": 0.524,
+     "depth_90pct_covered": 0.0,
+     "max_depth": 0.6,
+     "face_back_pct": 49.5,
+     "face_enter_pct": 63.6
+    },
+    {
+     "name": "shelf 3",
+     "right": 0.35,
+     "depth_90pct_covered": 0.0,
+     "max_depth": 0.4,
+     "face_back_pct": 0.0,
+     "face_enter_pct": 62.2
+    },
+    {
+     "name": "shelf 4 (top of rack)",
+     "right": 0.0,
+     "depth_90pct_covered": 0.0,
+     "max_depth": 0.0,
+     "face_back_pct": 0.0,
+     "face_enter_pct": 0.0
+    }
+   ],
+   "rows_improved_by_last_pass": 26,
+   "cells_added_by_last_pass": 34
+  },
+  {
+   "gap_m": 0.2,
+   "passes": [
+    "L1",
+    "L2"
+   ],
+   "bays": [
+    {
+     "name": "floor bay",
+     "right": 0.625,
+     "depth_90pct_covered": 0.0,
+     "max_depth": 0.6,
+     "face_back_pct": 63.6,
+     "face_enter_pct": 63.6
+    },
+    {
+     "name": "shelf 1",
+     "right": 0.636,
+     "depth_90pct_covered": 0.0,
+     "max_depth": 0.6,
+     "face_back_pct": 63.6,
+     "face_enter_pct": 63.6
+    },
+    {
+     "name": "shelf 2",
+     "right": 0.519,
+     "depth_90pct_covered": 0.0,
+     "max_depth": 0.6,
+     "face_back_pct": 49.5,
+     "face_enter_pct": 63.6
+    },
+    {
+     "name": "shelf 3",
+     "right": 0.292,
+     "depth_90pct_covered": 0.0,
+     "max_depth": 0.35,
+     "face_back_pct": 0.0,
+     "face_enter_pct": 62.2
+    },
+    {
+     "name": "shelf 4 (top of rack)",
+     "right": 0.0,
+     "depth_90pct_covered": 0.0,
+     "max_depth": 0.0,
+     "face_back_pct": 0.0,
+     "face_enter_pct": 0.0
+    }
+   ],
+   "rows_improved_by_last_pass": 1,
+   "cells_added_by_last_pass": 1
+  },
+  {
+   "gap_m": 0.3,
+   "passes": [
+    "L1",
+    "L2"
+   ],
+   "bays": [
+    {
+     "name": "floor bay",
+     "right": 0.548,
+     "depth_90pct_covered": 0.0,
+     "max_depth": 0.55,
+     "face_back_pct": 35.4,
+     "face_enter_pct": 63.6
+    },
+    {
+     "name": "shelf 1",
+     "right": 0.583,
+     "depth_90pct_covered": 0.0,
+     "max_depth": 0.55,
+     "face_back_pct": 63.6,
+     "face_enter_pct": 63.6
+    },
+    {
+     "name": "shelf 2",
+     "right": 0.471,
+     "depth_90pct_covered": 0.0,
+     "max_depth": 0.55,
+     "face_back_pct": 35.4,
+     "face_enter_pct": 63.6
+    },
+    {
+     "name": "shelf 3",
+     "right": 0.201,
+     "depth_90pct_covered": 0.0,
+     "max_depth": 0.3,
+     "face_back_pct": 0.0,
+     "face_enter_pct": 54.4
+    },
+    {
+     "name": "shelf 4 (top of rack)",
+     "right": 0.0,
+     "depth_90pct_covered": 0.0,
+     "max_depth": 0.0,
+     "face_back_pct": 0.0,
+     "face_enter_pct": 0.0
+    }
+   ],
+   "rows_improved_by_last_pass": 13,
+   "cells_added_by_last_pass": 13
+  }
+ ]
+}

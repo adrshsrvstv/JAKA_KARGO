@@ -1,0 +1,56 @@
+WARNING:root:Value 2.090001 at index 3 is out of limits: [-2.090000, 2.090000]
+WARNING:root:Value 2.090001 at index 3 is out of limits: [-2.090000, 2.090000]
+WARNING:root:Value 2.090001 at index 3 is out of limits: [-2.090000, 2.090000]
+WARNING:root:Value 2.090001 at index 3 is out of limits: [-2.090000, 2.090000]
+WARNING:root:Value 2.090001 at index 3 is out of limits: [-2.090000, 2.090000]
+WARNING:root:Value 2.090001 at index 3 is out of limits: [-2.090000, 2.090000]
+WARNING:root:Value 2.090001 at index 3 is out of limits: [-2.090000, 2.090000]
+WARNING:root:Value 2.090001 at index 3 is out of limits: [-2.090000, 2.090000]
+WARNING:root:Value 2.090001 at index 3 is out of limits: [-2.090000, 2.090000]
+WARNING:root:Value 2.090001 at index 3 is out of limits: [-2.090000, 2.090000]
+WARNING:root:Value 2.090001 at index 3 is out of limits: [-2.090000, 2.090000]
+WARNING:root:Value 2.090001 at index 3 is out of limits: [-2.090000, 2.090000]
+WARNING:root:Value 2.090001 at index 3 is out of limits: [-2.090000, 2.090000]
+WARNING:root:Value 2.090001 at index 3 is out of limits: [-2.090000, 2.090000]
+WARNING:root:Value 2.090001 at index 3 is out of limits: [-2.090000, 2.090000]
+WARNING:root:Value 2.090001 at index 3 is out of limits: [-2.090000, 2.090000]
+WARNING:root:Value 2.090001 at index 3 is out of limits: [-2.090000, 2.090000]
+WARNING:root:Value 2.090001 at index 3 is out of limits: [-2.090000, 2.090000]
+WARNING:root:Value 2.090001 at index 3 is out of limits: [-2.090000, 2.090000]
+WARNING:root:Value 2.090001 at index 3 is out of limits: [-2.090000, 2.090000]
+WARNING:root:Value 2.090001 at index 3 is out of limits: [-2.090000, 2.090000]
+[03:14:44] IK: 2120 front cells x 24 seeds, 23036 straight-in paths (369s); kinematic depth by height: max [10, 11, 11, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 11, 10, 10, 9, 8, 7, 6, 5, 4, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+[03:15:02]   collision tasks 200/6518
+[03:15:12]   collision tasks 400/6518
+[03:15:23]   collision tasks 600/6518
+[03:15:34]   collision tasks 800/6518
+[03:15:44]   collision tasks 1000/6518
+[03:15:55]   collision tasks 1200/6518
+[03:16:07]   collision tasks 1400/6518
+[03:16:16]   collision tasks 1600/6518
+[03:16:28]   collision tasks 1800/6518
+[03:16:38]   collision tasks 2000/6518
+[03:16:49]   collision tasks 2200/6518
+[03:17:00]   collision tasks 2400/6518
+[03:17:11]   collision tasks 2600/6518
+[03:17:22]   collision tasks 2800/6518
+[03:17:33]   collision tasks 3000/6518
+[03:17:44]   collision tasks 3200/6518
+[03:17:55]   collision tasks 3400/6518
+[03:18:06]   collision tasks 3600/6518
+[03:18:17]   collision tasks 3800/6518
+[03:18:28]   collision tasks 4000/6518
+[03:18:38]   collision tasks 4200/6518
+[03:18:48]   collision tasks 4400/6518
+[03:18:59]   collision tasks 4600/6518
+[03:19:10]   collision tasks 4800/6518
+[03:19:20]   collision tasks 5000/6518
+[03:19:31]   collision tasks 5200/6518
+[03:19:42]   collision tasks 5400/6518
+[03:19:53]   collision tasks 5600/6518
+[03:20:04]   collision tasks 5800/6518
+[03:20:16]   collision tasks 6000/6518
+[03:20:28]   collision tasks 6200/6518
+[03:20:41]   collision tasks 6400/6518
+[03:20:49] collision checks done: 259974 paths (734s)
+{"gap_m": 0.2, "seconds": 734, "bays": [{"name": "floor bay", "right": 0.624, "depth_90pct_covered": 0.0, "max_depth": 0.6, "rows_reached_pct": 0.636}, {"name": "shelf 1", "right": 0.636, "depth_90pct_covered": 0.0, "max_depth": 0.6, "rows_reached_pct": 0.636}, {"name": "shelf 2", "right": 0.519, "depth_90pct_covered": 0.0, "max_depth": 0.6, "rows_reached_pct": 0.636}, {"name": "shelf 3", "right": 0.292, "depth_90pct_covered": 0.0, "max_depth": 0.35, "rows_reached_pct": 0.622}, {"name": "shelf 4 (top of rack)", "right": 0.0, "depth_90pct_covered": 0.0, "max_depth": 0.0, "rows_reached_pct": 0.0}]}

@@ -1,0 +1,51 @@
+{
+ "gap_m": 0.2,
+ "passes": [
+  "L1",
+  "L2"
+ ],
+ "bays": [
+  {
+   "name": "floor bay",
+   "right": 0.625,
+   "depth_90pct_covered": 0.0,
+   "max_depth": 0.6,
+   "face_back_pct": 63.6,
+   "face_enter_pct": 63.6
+  },
+  {
+   "name": "shelf 1",
+   "right": 0.636,
+   "depth_90pct_covered": 0.0,
+   "max_depth": 0.6,
+   "face_back_pct": 63.6,
+   "face_enter_pct": 63.6
+  },
+  {
+   "name": "shelf 2",
+   "right": 0.519,
+   "depth_90pct_covered": 0.0,
+   "max_depth": 0.6,
+   "face_back_pct": 49.5,
+   "face_enter_pct": 63.6
+  },
+  {
+   "name": "shelf 3",
+   "right": 0.292,
+   "depth_90pct_covered": 0.0,
+   "max_depth": 0.35,
+   "face_back_pct": 0.0,
+   "face_enter_pct": 62.2
+  },
+  {
+   "name": "shelf 4 (top of rack)",
+   "right": 0.0,
+   "depth_90pct_covered": 0.0,
+   "max_depth": 0.0,
+   "face_back_pct": 0.0,
+   "face_enter_pct": 0.0
+  }
+ ],
+ "rows_improved_by_last_pass": 1,
+ "cells_added_by_last_pass": 1
+}

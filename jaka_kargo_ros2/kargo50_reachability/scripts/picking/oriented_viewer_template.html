@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>JAKA Kargo 50 – straight-in reach into the rack vs. distance</title>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #eef2f7;
+    font-family: "Inter", "Segoe UI", "DejaVu Sans", system-ui, sans-serif; color: #1d2330; }
+  #view { position: absolute; inset: 0; }
+  .panel { position: absolute; background: rgba(255,255,255,0.93); border: 1px solid #d5dbe5;
+    border-radius: 10px; box-shadow: 0 6px 24px rgba(30,40,60,0.10); padding: 14px 16px; }
+  h2 { font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: #6a7488; margin: 0 0 8px; }
+  #title { top: 14px; left: 14px; max-width: 470px; }
+  #title h1 { font-size: 18px; margin: 0 0 6px; }
+  #title p { font-size: 12.5px; margin: 0; color: #4a5468; line-height: 1.45; }
+  #gapsel { top: 14px; left: 50%; transform: translateX(-50%); text-align: center; padding: 10px 14px; }
+  #gapsel .seg { display: inline-flex; border: 1px solid #c9d1de; border-radius: 8px; overflow: hidden; }
+  #gapsel button { font: inherit; font-size: 14px; padding: 7px 16px; border: 0; border-left: 1px solid #c9d1de;
+    background: #f6f8fb; cursor: pointer; color: #1d2330; }
+  #gapsel button:first-child { border-left: 0; }
+  #gapsel button:hover { background: #e9eef6; }
+  #gapsel button.on { background: #257de0; color: #fff; font-weight: 700; }
+  #gapsel button small { display: block; font-size: 10px; font-weight: 400; opacity: .8; }
+  #gapsel .hint { font-size: 11.5px; color: #6a7488; margin-top: 6px; }
+  #controls { top: 14px; right: 14px; font-size: 13px; min-width: 200px; }
+  #controls label { display: flex; align-items: center; gap: 8px; margin: 5px 0; cursor: pointer; }
+  #controls .sw { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+  #controls .views { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  #controls button, #pose button { font: inherit; font-size: 12px; padding: 4px 9px; border-radius: 6px;
+    border: 1px solid #c9d1de; background: #f6f8fb; cursor: pointer; }
+  #controls button:hover, #pose button:hover { background: #e9eef6; }
+  .hint2 { font-size: 11.5px; color: #6a7488; margin-top: 8px; max-width: 200px; line-height: 1.4; }
+  #table { bottom: 14px; left: 14px; font-size: 13px; }
+  #table table { border-collapse: collapse; }
+  #table th { font-size: 11px; font-weight: 600; color: #6a7488; text-align: right; padding: 2px 8px; }
+  #table th.l { text-align: left; padding-left: 0; }
+  #table td { padding: 3px 8px; text-align: right; font-variant-numeric: tabular-nums; }
+  #table td.n { text-align: left; padding-left: 0; white-space: nowrap; }
+  #table td.cur, #table th.cur { background: #e8f1fc; font-weight: 700; color: #1d2330; }
+  #table td.s { color: #5b6578; text-align: left; font-size: 12px; }
+  #table .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; margin-right: 6px; }
+  #table tr.pick { cursor: pointer; }
+  #table tr.pick:hover td { background: #eef3fb; }
+  #table .note { margin-top: 8px; font-size: 11.5px; color: #6a7488; max-width: 560px; line-height: 1.4; }
+  .lbl { font-size: 12px; font-weight: 700; padding: 3px 8px; border-radius: 6px; white-space: nowrap;
+    background: rgba(255,255,255,0.93); border: 1.5px solid currentColor; pointer-events: none;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.12); line-height: 1.25; text-align: center; }
+  #pose { bottom: 14px; right: 14px; font-size: 12.5px; width: 300px; display: none; }
+  #pose table { border-collapse: collapse; width: 100%; }
+  #pose td { padding: 1.5px 0; }
+  #pose td.v { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; }
+  #pose .sep td { border-top: 1px solid #e2e6ee; padding-top: 5px; }
+  #pose .warn { margin-top: 6px; color: #a2580b; font-size: 11.5px; }
+  #pose .ok { margin-top: 6px; color: #1d7a3c; font-size: 11.5px; }
+  #loading { position: absolute; inset: 0; display: grid; place-items: center; font-size: 15px; color: #4a5468; }
+</style>
+<script type="importmap">
+{ "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/" } }
+</script>
+</head>
+<body>
+<div id="view"></div>
+<div id="loading">Loading meshes…</div>
+<div class="panel" id="title">
+  <h1>Kargo 50 — straight-in reach into the rack</h1>
+  <p id="subtitle"></p>
+</div>
+<div class="panel" id="gapsel">
+  <h2>Gap: robot base front edge → rack front face</h2>
+  <div class="seg" id="seg"></div>
+  <div class="hint">Keys ← → also switch the distance</div>
+</div>
+<div class="panel" id="controls">
+  <h2>Show</h2>
+  <label><input type="checkbox" id="c_bays" checked>Reach inside the bays</label>
+  <label><input type="checkbox" id="c_robot" checked>Robot</label>
+  <label><input type="checkbox" id="c_ghosts">Deepest pose per bay</label>
+  <label><input type="checkbox" id="c_rack" checked><span class="sw" style="background:#8d96a3"></span><span id="rack_label">Rack</span></label>
+  <div class="views">
+    <button data-view="iso">Robot side</button><button data-view="side">Side</button>
+    <button data-view="top">Top</button><button data-view="front">Behind robot</button><button data-view="rack">Behind rack</button>
+  </div>
+  <div class="hint2">Click a coloured volume to see the pose (and sideways robot position) reaching it straight in. Click a table row for the deepest pose into that bay.</div>
+</div>
+<div class="panel" id="pose"><h2 id="pose_title">Pose</h2><div id="pose_body"></div>
+  <button id="pose_reset">Reset to zero pose</button></div>
+<div class="panel" id="table"><h2 id="table_title">Straight-in reach inside each bay (right arm)</h2><table id="reach"></table>
+  <div class="note" id="note"></div></div>
+<script>window.KARGO_DATA = /*__KARGO_DATA__*/;</script>
+<script type="module">
+import * as THREE from "three";
+import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import { STLLoader } from "three/addons/loaders/STLLoader.js";
+import { CSS2DRenderer, CSS2DObject } from "three/addons/renderers/CSS2DRenderer.js";
+
+const D = window.KARGO_DATA;
+const el = document.getElementById("view");
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.setSize(el.clientWidth, el.clientHeight);
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.outputColorSpace = THREE.SRGBColorSpace;
+el.appendChild(renderer.domElement);
+const labels = new CSS2DRenderer();
+labels.setSize(el.clientWidth, el.clientHeight);
+Object.assign(labels.domElement.style, { position: "absolute", top: "0", pointerEvents: "none" });
+el.appendChild(labels.domElement);
+
+const scene = new THREE.Scene(); scene.background = new THREE.Color(0xeef2f7);
+THREE.Object3D.DEFAULT_UP.set(0, 0, 1);
+const camera = new THREE.PerspectiveCamera(32, el.clientWidth / el.clientHeight, 0.05, 60); camera.up.set(0, 0, 1);
+const controls = new OrbitControls(camera, renderer.domElement); controls.enableDamping = true;
+const fz = D.floor_z;
+const target = new THREE.Vector3(0.25, 0, fz + 1.05); controls.target.copy(target);
+
+scene.add(new THREE.HemisphereLight(0xffffff, 0xb8ad9c, 1.4));
+const sun = new THREE.DirectionalLight(0xffffff, 2.2); sun.position.set(3, 2.2, 5); sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048);
+Object.assign(sun.shadow.camera, { left: -3, right: 3, top: 3, bottom: -3, near: 0.5, far: 12 });
+sun.shadow.bias = -0.0004; scene.add(sun);
+const fill = new THREE.DirectionalLight(0xdfe8ff, 0.8); fill.position.set(-3, -2.5, 2); scene.add(fill);
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(8, 8), new THREE.MeshStandardMaterial({ color: 0xe7e2d8, roughness: 0.95 }));
+floor.position.z = fz; floor.receiveShadow = true; scene.add(floor);
+const grid = new THREE.GridHelper(8, 32, 0xb9b2a5, 0xcfc9bd); grid.rotation.x = Math.PI / 2; grid.position.z = fz + 0.001; scene.add(grid);
+
+const b64 = (s) => { const bin = atob(s); const u = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return u.buffer; };
+const loader = new STLLoader();
+
+// world frame = robot base_link at the first (as-specified) gap; the rack is fixed, the robot "rig" moves back
+const rig = new THREE.Group(); scene.add(rig);
+const [bx0, bx1] = D.base_x, [by0, by1] = D.base_y;
+rig.add(new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints([
+  new THREE.Vector3(bx0, by0, fz + 0.003), new THREE.Vector3(bx1, by0, fz + 0.003),
+  new THREE.Vector3(bx1, by1, fz + 0.003), new THREE.Vector3(bx0, by1, fz + 0.003)]),
+  new THREE.LineBasicMaterial({ color: 0x222222 })));
+
+// kinematics
+const byChild = {}; for (const j of D.joints) byChild[j.child] = j;
+function linkFrames(q) {
+  const memo = {};
+  const get = (link) => {
+    if (memo[link]) return memo[link];
+    const j = byChild[link]; const T = new THREE.Matrix4();
+    if (j) {
+      T.copy(get(j.parent)).multiply(new THREE.Matrix4().fromArray(j.origin));
+      const v = q[j.name] || 0, a = new THREE.Vector3(...j.axis).normalize();
+      if (v && (j.type === "revolute" || j.type === "continuous")) T.multiply(new THREE.Matrix4().makeRotationAxis(a, v));
+      else if (v && j.type === "prismatic") T.multiply(new THREE.Matrix4().makeTranslation(a.x * v, a.y * v, a.z * v));
+    }
+    return memo[link] = T;
+  };
+  return get;
+}
+const JTYPE = Object.fromEntries(D.joints.map(j => [j.name, j.type]));
+const below = (link, joint) => { for (let j = byChild[link]; j; j = byChild[j.parent]) if (j.name === joint) return true; return false; };
+function placeParts(parts, q) { const F = linkFrames(q); for (const p of parts) p.mesh.matrix.copy(F(p.name)).multiply(p.visual); }
+
+const robot = new THREE.Group(); rig.add(robot);
+const robotMat = new THREE.MeshStandardMaterial({ color: 0xd9dce2, roughness: 0.45, metalness: 0.15 });
+const geoms = {}, robotParts = [];
+for (const m of D.robot) {
+  const g = loader.parse(b64(m.stl)); g.computeVertexNormals(); geoms[m.name] = g;
+  const mesh = new THREE.Mesh(g, robotMat); mesh.matrixAutoUpdate = false; mesh.castShadow = mesh.receiveShadow = true;
+  robot.add(mesh); robotParts.push({ name: m.name, mesh, visual: new THREE.Matrix4().fromArray(m.visual) });
+}
+placeParts(robotParts, {});
+
+// rack (fixed in the world)
+const rackGrp = new THREE.Group(); scene.add(rackGrp);
+{ const g = loader.parse(b64(D.obstacle)); g.computeVertexNormals();
+  const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: 0x8d96a3, roughness: 0.5, metalness: 0.35, side: THREE.DoubleSide }));
+  m.castShadow = m.receiveShadow = true; rackGrp.add(m);
+  document.getElementById("rack_label").textContent = D.obstacle_name; }
+
+// gap dimension on the floor: base front edge -> rack front face
+const dimGrp = new THREE.Group(); scene.add(dimGrp);
+const dimMat = new THREE.MeshBasicMaterial({ color: 0x257de0 });
+const dimBar = new THREE.Mesh(new THREE.BoxGeometry(1, 0.012, 0.004), dimMat); dimGrp.add(dimBar);
+const dimDiv = document.createElement("div"); dimDiv.className = "lbl"; dimDiv.style.color = "#257de0";
+const dimLbl = new CSS2DObject(dimDiv); dimGrp.add(dimLbl);
+
+// per-gap content, built on first use
+const G = D.gaps.map(() => null);
+const qOf = (P, i) => { const q = {}; P.names.forEach((n, k) => q[n] = P.q[i * P.names.length + k]); return q; };
+function build(i) {
+  const gd = D.gaps[i], o = { bays: new THREE.Group(), ghosts: new THREE.Group(), fronts: [], poses: {} };
+  for (const b of gd.bays) {
+    if (!b.stl) continue;
+    const g = loader.parse(b64(b.stl)); g.computeVertexNormals();
+    const back = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: b.color, transparent: true, opacity: 0.18,
+      side: THREE.BackSide, depthWrite: false }));
+    const front = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: b.color, transparent: true, opacity: 0.55,
+      side: THREE.FrontSide, depthWrite: false, roughness: 0.5 }));
+    back.renderOrder = 4; front.renderOrder = 5; o.bays.add(back, front); o.fronts.push(front);
+    const div = document.createElement("div"); div.className = "lbl"; div.style.color = b.color;
+    div.style.fontSize = "11.5px"; div.textContent = b.name;
+    const pct = gd.table.find(r => r.key === b.key).pct;
+    if (pct >= 0.01) { const lab = new CSS2DObject(div); lab.position.set(...b.label_pos); o.bays.add(lab); }
+  }
+  { const P = gd.poses;
+    o.poses = { names: P.names, n: P.n, q: new Float32Array(b64(P.q)), tcp: new Float32Array(b64(P.tcp)),
+                cell: new Float32Array(b64(P.cell)), s: new Float32Array(b64(P.s)), strict: new Uint8Array(b64(P.strict)),
+                up: new Uint8Array(b64(P.up)) }; }
+  for (const mp of Object.values(gd.max_poses)) {
+    const other = "arm_l", sub = new THREE.Group(); sub.position.set(-gd.shift, o.poses.s[mp.i], 0); o.ghosts.add(sub);
+    const mat = new THREE.MeshStandardMaterial({ color: mp.color, transparent: true, opacity: 0.33, depthWrite: false,
+      roughness: 0.5, emissive: mp.color, emissiveIntensity: 0.12 });
+    const parts = [];
+    for (const m of D.robot) {
+      if (!below(m.name, "body_j1") || m.name.startsWith(other)) continue;
+      const mesh = new THREE.Mesh(geoms[m.name], mat); mesh.matrixAutoUpdate = false; mesh.renderOrder = 3;
+      sub.add(mesh); parts.push({ name: m.name, mesh, visual: new THREE.Matrix4().fromArray(m.visual) });
+    }
+    placeParts(parts, qOf(o.poses, mp.i));
+  }
+  o.bays.visible = false; o.ghosts.visible = false; scene.add(o.bays, o.ghosts);
+  return o;
+}
+
+// marks for a shown pose (in the rig frame = that gap's base_link)
+const marks = new THREE.Group(); rig.add(marks); marks.visible = false;
+const sph = (r, color) => new THREE.Mesh(new THREE.SphereGeometry(r, 24, 16),
+  new THREE.MeshStandardMaterial({ color, roughness: 0.3, emissive: color, emissiveIntensity: 0.25 }));
+const clickMark = sph(0.016, 0xffffff), tcpMark = sph(0.022, 0x111111);
+const gapLine = new THREE.Line(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: 0x111111 }));
+const appLine = new THREE.Line(new THREE.BufferGeometry(), new THREE.LineDashedMaterial({ color: 0xe5533d, dashSize: 0.03, gapSize: 0.02 }));
+const appHead = new THREE.Mesh(new THREE.ConeGeometry(0.025, 0.07, 20), new THREE.MeshStandardMaterial({ color: 0xe5533d }));
+appHead.rotation.z = -Math.PI / 2;
+marks.add(clickMark, tcpMark, gapLine, appLine, appHead);
+
+// table: one column per gap, the chosen one highlighted
+const table = document.getElementById("reach");
+function drawTable(cur) {
+  const gs = D.gaps;
+  let h = `<tr><th class="l">Bay</th>` + gs.map((g, i) => `<th class="${i === cur ? "cur" : ""}">${Math.round(g.gap * 100)} cm</th>`).join("") +
+          `<th class="l" style="padding-left:12px">at ${Math.round(gs[cur].gap * 100)} cm: face reaching the back / deepest</th></tr>`;
+  gs[0].table.forEach((r, k) => {
+    const pick = gs[cur].max_poses[r.key] ? ` class="pick" data-key="${r.key}"` : "";
+    const c = gs[cur].table[k];
+    h += `<tr${pick}><td class="n"><span class="dot" style="background:${r.color}"></span>${r.title}</td>` +
+         gs.map((g, i) => `<td class="${i === cur ? "cur" : ""}">${Math.round(g.table[k].pct * 100)}%</td>`).join("") +
+         `<td class="s" style="padding-left:12px">${Math.round(c.back * 100)}% / ${c.dmax.toFixed(2)} m</td></tr>`;
+  });
+  table.innerHTML = h;
+  table.querySelectorAll("tr.pick").forEach(tr => tr.onclick = () => showDeepest(tr.dataset.key));
+}
+
+let cur = -1, shownKey = null;
+const seg = document.getElementById("seg");
+D.gaps.forEach((g, i) => {
+  const b = document.createElement("button");
+  b.innerHTML = `${Math.round(g.gap * 100)} cm` + (i === 0 ? "<small>as specified</small>" : `<small>+${Math.round(g.shift * 100)} cm back</small>`);
+  b.onclick = () => setGap(i); seg.appendChild(b);
+});
+function setGap(i) {
+  if (i === cur || i < 0 || i >= D.gaps.length) return;
+  if (cur >= 0) { G[cur].bays.visible = false; G[cur].ghosts.visible = false; }
+  cur = i; if (!G[i]) G[i] = build(i);
+  const gd = D.gaps[i];
+  rig.position.set(-gd.shift, 0, 0);
+  G[i].bays.visible = document.getElementById("c_bays").checked;
+  G[i].ghosts.visible = document.getElementById("c_ghosts").checked;
+  [...seg.children].forEach((b, k) => b.classList.toggle("on", k === i));
+  const x0 = D.base_x[1] - gd.shift, x1 = D.rack_front, L = x1 - x0;
+  dimBar.scale.x = Math.max(L, 0.001); placeDim();
+  dimDiv.textContent = `gap ${Math.round(gd.gap * 100)} cm`;
+  drawTable(i);
+  if (shownKey && gd.max_poses[shownKey]) showDeepest(shownKey); else resetPose();
+}
+function placeDim() {
+  const gd = D.gaps[cur], x0 = D.base_x[1] - gd.shift, x1 = D.rack_front, y = rig.position.y + D.base_y[1] + 0.12;
+  dimBar.position.set((x0 + x1) / 2, y, fz + 0.006); dimLbl.position.set((x0 + x1) / 2, y, fz + 0.09);
+}
+window.setGap = setGap;
+document.addEventListener("keydown", e => { if (e.key === "ArrowRight") setGap(cur + 1); if (e.key === "ArrowLeft") setGap(cur - 1); });
+
+// pose panel
+const poseEl = document.getElementById("pose"), poseBody = document.getElementById("pose_body");
+const fmtP = (p) => `(${p.map(v => v.toFixed(3)).join(", ")})`;
+const ARMCOL = { left: "#3a73e6", right: "#e5533d" };
+function showPose(i, title, clicked) {
+  const gd = D.gaps[cur], P = G[cur].poses, q = qOf(P, i), sy = P.s[i], strict = !!P.strict[i];
+  const tcp = [0, 1, 2].map(k => P.tcp[3 * i + k]);
+  rig.position.set(-gd.shift, sy, 0); placeDim();
+  placeParts(robotParts, q); robot.visible = true; document.getElementById("c_robot").checked = true;
+  tcpMark.position.set(...tcp);
+  const c = clicked ? rig.worldToLocal(new THREE.Vector3(...clicked)).toArray() : null;
+  clickMark.visible = gapLine.visible = !!c;
+  if (c) { clickMark.position.set(...c); gapLine.geometry.setFromPoints([new THREE.Vector3(...c), new THREE.Vector3(...tcp)]); }
+  appLine.geometry.setFromPoints([new THREE.Vector3(gd.rack_front - 0.25, tcp[1], tcp[2]), new THREE.Vector3(tcp[0] - 0.035, tcp[1], tcp[2])]);
+  appLine.computeLineDistances(); appHead.position.set(tcp[0] - 0.035, tcp[1], tcp[2]);
+  marks.visible = true;
+  const side = Math.abs(sy) < 0.005 ? "centred on the rack" : `${Math.abs(sy).toFixed(2)} m to the ${sy > 0 ? "left" : "right"} of the rack centre`;
+  let h = `<table><tr><td>Gap</td><td class="v">${Math.round(gd.gap * 100)} cm</td></tr>` +
+          `<tr><td>Robot sideways</td><td class="v">${side}</td></tr>` +
+          `<tr><td>Flange depth into rack</td><td class="v">${(tcp[0] - gd.rack_front).toFixed(2)} m</td></tr>` +
+          `<tr><td>Flange height above floor</td><td class="v">${(tcp[2] - fz).toFixed(2)} m</td></tr>` +
+          `<tr><td>TCP (robot base_link)</td><td class="v">${fmtP(tcp)}</td></tr>`;
+  h += `<tr class="sep"><td colspan="2" style="color:#6a7488">Joint values (right arm)</td></tr>`;
+  for (const [n, v] of Object.entries(q))
+    h += `<tr><td>${n}</td><td class="v">${JTYPE[n] === "prismatic" ? (v * 1000).toFixed(0) + " mm" : (v * 180 / Math.PI).toFixed(1) + "&deg;"}</td></tr>`;
+  h += `</table><div class="ok">Flange square to the rack face, gripper level${P.up[i] ? "" : " (upside down)"}; every point on the dashed straight-in line is reached too.</div>` +
+       `<div class="${strict ? "ok" : "warn"}">${strict ? "Collision-free as shown (left arm at zero, rack and floor included)."
+       : "Collision-free once the left arm is moved aside (shown at zero, where it touches the rack)."}</div>`;
+  document.getElementById("pose_title").textContent = title; poseBody.innerHTML = h; poseEl.style.display = "block";
+}
+function showDeepest(key) {
+  const gd = D.gaps[cur], mp = gd.max_poses[key]; if (!mp) return;
+  shownKey = key;
+  const t = gd.table.find(r => r.key === key).title;
+  showPose(mp.i, `Deepest into ${t} at ${Math.round(gd.gap * 100)} cm: ${mp.value.toFixed(2)} m`, null);
+}
+window.showDeepest = showDeepest;
+function resetPose() { placeParts(robotParts, {}); marks.visible = false; poseEl.style.display = "none"; shownKey = null;
+  if (cur >= 0) { rig.position.set(-D.gaps[cur].shift, 0, 0); placeDim(); } }
+document.getElementById("pose_reset").onclick = resetPose;
+function poseAt(p) {  // p in the world (rack) frame
+  const P = G[cur].poses; let best = -1, bd = 1e9;
+  for (let i = 0; i < P.n; i++) {
+    const d = (P.cell[3 * i] - p[0]) ** 2 + (P.cell[3 * i + 1] - p[1]) ** 2 + (P.cell[3 * i + 2] - p[2]) ** 2;
+    if (d < bd) { bd = d; best = i; }
+  }
+  if (best < 0) return null;
+  shownKey = null; showPose(best, "Pose reaching the clicked point straight in", p);
+  return { i: best, dist: Math.sqrt(bd), s: P.s[best] };
+}
+window.poseAt = poseAt;
+const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
+let down = null;
+renderer.domElement.addEventListener("pointerdown", e => down = [e.clientX, e.clientY]);
+renderer.domElement.addEventListener("pointerup", e => {
+  if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 5 || !G[cur].bays.visible) return;
+  const r = renderer.domElement.getBoundingClientRect();
+  ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+  ray.setFromCamera(ndc, camera);
+  const hit = ray.intersectObjects(G[cur].fronts, false)[0]; if (!hit) return;
+  poseAt(hit.point.toArray());
+});
+
+// UI
+const bind = (id, f) => document.getElementById(id).addEventListener("input", e => f(e.target));
+bind("c_bays", t => G[cur].bays.visible = t.checked);
+bind("c_robot", t => robot.visible = t.checked);
+bind("c_ghosts", t => G[cur].ghosts.visible = t.checked);
+bind("c_rack", t => rackGrp.visible = t.checked);
+const VIEWS = { iso: [-1.6, 4.3, 3.9], side: [0.25, 6.0, 1.1], top: [0.251, 0.0, 7.8], front: [-3.9, -0.9, 2.3], rack: [4.9, 3.0, 2.6] };
+window.setView = (name) => { const p = VIEWS[name]; camera.position.set(p[0], p[1], fz + p[2]);
+  controls.target.copy(target); controls.update(); };
+document.querySelectorAll("[data-view]").forEach(b => b.onclick = () => setView(b.dataset.view));
+setView("iso");
+
+document.getElementById("subtitle").innerHTML =
+  `Right arm (parallel gripper) going <b>straight into</b> the rack <b>${D.obstacle_name}</b> with its flange face square to ` +
+  `the rack face and the gripper level (joint-7 axis vertical; upside down allowed). Choose the robot's distance above; at each distance the robot may also slide sideways. Coloured volumes: where ` +
+  `the flange gets to on a straight-in path, collision-free (rack's exact CAD mesh, robot, floor). Drag to orbit, scroll to zoom.`;
+document.getElementById("note").innerHTML =
+  `Percent = share of the bay's clear space the flange reaches straight in, for every distance (chosen one highlighted). ` +
+  `Face reaching the back = share of the bay's face (heights × sideways spots) where the flange gets ≥ 0.55 m in; about 27% of ` +
+  `every face is too close to a post or shelf for the flange to enter at all. Deepest = furthest point. A point counts only if the ` +
+  `whole straight line from the rack front to it is reached from one sideways position. ${Math.round(D.resolution * 100)} cm cells (± a few %).`;
+
+setGap(D.default);
+function onResize() { camera.aspect = el.clientWidth / el.clientHeight; camera.updateProjectionMatrix();
+  renderer.setSize(el.clientWidth, el.clientHeight); labels.setSize(el.clientWidth, el.clientHeight); }
+window.addEventListener("resize", onResize);
+document.getElementById("loading").remove();
+renderer.setAnimationLoop(() => { controls.update(); renderer.render(scene, camera); labels.render(scene, camera); });
+window.__ready = true;
+</script>
+</body>
+</html>

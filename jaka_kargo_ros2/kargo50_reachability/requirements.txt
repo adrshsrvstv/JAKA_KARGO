@@ -1,0 +1,12 @@
+# Extra Python packages for the reachability scripts, on top of a sourced ROS 2 Jazzy + this workspace
+# (which provide rclpy, moveit_msgs, Pinocchio, numpy, scipy, matplotlib). Versions are the ones used for the results.
+#
+# Study B (picking) - Pink on top of ROS's Pinocchio. Install pin-pink WITHOUT dependencies, otherwise pip pulls a
+# second Pinocchio from PyPI that shadows the ROS one:
+#   python3 -m venv --system-site-packages .venv && . .venv/bin/activate
+#   pip install --no-deps pin-pink==4.4.0 && pip install qpsolvers==4.13.0 daqp==0.12.0
+pin-pink==4.4.0
+qpsolvers==4.13.0
+daqp==0.12.0
+# step_to_obstacle.py (STEP -> rack boxes + mesh); any Python, no ROS needed
+gmsh==4.15.2

@@ -1,0 +1,39 @@
+WARNING:root:Value 2.090001 at index 3 is out of limits: [-2.090000, 2.090000]
+WARNING:root:Value 2.090001 at index 3 is out of limits: [-2.090000, 2.090000]
+WARNING:root:Value 2.090001 at index 3 is out of limits: [-2.090000, 2.090000]
+WARNING:root:Value 2.090001 at index 3 is out of limits: [-2.090000, 2.090000]
+WARNING:root:Value 2.090001 at index 3 is out of limits: [-2.090000, 2.090000]
+WARNING:root:Value 2.090001 at index 3 is out of limits: [-2.090000, 2.090000]
+WARNING:root:Value 2.090001 at index 3 is out of limits: [-2.090000, 2.090000]
+WARNING:root:Value 2.090001 at index 3 is out of limits: [-2.090000, 2.090000]
+WARNING:root:Value 2.090001 at index 3 is out of limits: [-2.090000, 2.090000]
+WARNING:root:Value 2.090001 at index 3 is out of limits: [-2.090000, 2.090000]
+WARNING:root:Value 2.090001 at index 3 is out of limits: [-2.090000, 2.090000]
+[03:02:20] IK: 2120 front cells x 24 seeds, 23134 straight-in paths (371s); kinematic depth by height: max [10, 11, 11, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 11, 10, 10, 9, 8, 7, 6, 5, 4, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+[03:02:37]   collision tasks 200/5026
+[03:02:47]   collision tasks 400/5026
+[03:02:57]   collision tasks 600/5026
+[03:03:07]   collision tasks 800/5026
+[03:03:18]   collision tasks 1000/5026
+[03:03:29]   collision tasks 1200/5026
+[03:03:40]   collision tasks 1400/5026
+[03:03:50]   collision tasks 1600/5026
+[03:04:01]   collision tasks 1800/5026
+[03:04:12]   collision tasks 2000/5026
+[03:04:23]   collision tasks 2200/5026
+[03:04:34]   collision tasks 2400/5026
+[03:04:46]   collision tasks 2600/5026
+[03:04:57]   collision tasks 2800/5026
+[03:05:08]   collision tasks 3000/5026
+[03:05:19]   collision tasks 3200/5026
+[03:05:30]   collision tasks 3400/5026
+[03:05:40]   collision tasks 3600/5026
+[03:05:51]   collision tasks 3800/5026
+[03:06:01]   collision tasks 4000/5026
+[03:06:12]   collision tasks 4200/5026
+[03:06:23]   collision tasks 4400/5026
+[03:06:33]   collision tasks 4600/5026
+[03:06:45]   collision tasks 4800/5026
+[03:06:58]   collision tasks 5000/5026
+[03:07:01] collision checks done: 200394 paths (652s)
+{"gap_m": 0.2, "seconds": 652, "bays": [{"name": "floor bay", "right": 0.625, "depth_90pct_covered": 0.0, "max_depth": 0.6, "rows_reached_pct": 0.636}, {"name": "shelf 1", "right": 0.636, "depth_90pct_covered": 0.0, "max_depth": 0.6, "rows_reached_pct": 0.636}, {"name": "shelf 2", "right": 0.519, "depth_90pct_covered": 0.0, "max_depth": 0.6, "rows_reached_pct": 0.636}, {"name": "shelf 3", "right": 0.291, "depth_90pct_covered": 0.0, "max_depth": 0.35, "rows_reached_pct": 0.622}, {"name": "shelf 4 (top of rack)", "right": 0.0, "depth_90pct_covered": 0.0, "max_depth": 0.0, "rows_reached_pct": 0.0}]}

@@ -1,0 +1,27 @@
+[03:02:05] IK: 2120 front cells x 24 seeds, 21792 straight-in paths (356s); kinematic depth by height: max [12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 11, 10, 9, 7, 5, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+[03:02:37]   collision tasks 200/4951
+[03:02:58]   collision tasks 400/4951
+[03:03:17]   collision tasks 600/4951
+[03:03:35]   collision tasks 800/4951
+[03:03:52]   collision tasks 1000/4951
+[03:04:08]   collision tasks 1200/4951
+[03:04:24]   collision tasks 1400/4951
+[03:04:39]   collision tasks 1600/4951
+[03:04:53]   collision tasks 1800/4951
+[03:05:06]   collision tasks 2000/4951
+[03:05:21]   collision tasks 2200/4951
+[03:05:36]   collision tasks 2400/4951
+[03:05:50]   collision tasks 2600/4951
+[03:06:04]   collision tasks 2800/4951
+[03:06:17]   collision tasks 3000/4951
+[03:06:29]   collision tasks 3200/4951
+[03:06:41]   collision tasks 3400/4951
+[03:06:52]   collision tasks 3600/4951
+[03:07:01]   collision tasks 3800/4951
+[03:07:10]   collision tasks 4000/4951
+[03:07:18]   collision tasks 4200/4951
+[03:07:28]   collision tasks 4400/4951
+[03:07:42]   collision tasks 4600/4951
+[03:07:56]   collision tasks 4800/4951
+[03:08:04] collision checks done: 197208 paths (716s)
+{"gap_m": 0.02, "seconds": 716, "bays": [{"name": "floor bay", "right": 0.41, "depth_90pct_covered": 0.0, "max_depth": 0.5, "rows_reached_pct": 0.581}, {"name": "shelf 1", "right": 0.618, "depth_90pct_covered": 0.0, "max_depth": 0.6, "rows_reached_pct": 0.636}, {"name": "shelf 2", "right": 0.513, "depth_90pct_covered": 0.0, "max_depth": 0.6, "rows_reached_pct": 0.636}, {"name": "shelf 3", "right": 0.368, "depth_90pct_covered": 0.0, "max_depth": 0.4, "rows_reached_pct": 0.622}, {"name": "shelf 4 (top of rack)", "right": 0.0, "depth_90pct_covered": 0.0, "max_depth": 0.0, "rows_reached_pct": 0.0}]}

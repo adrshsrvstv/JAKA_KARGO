@@ -1,0 +1,34 @@
+[03:14:36] IK: 2120 front cells x 24 seeds, 21719 straight-in paths (362s); kinematic depth by height: max [12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 11, 10, 9, 7, 5, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+[03:15:01]   collision tasks 200/6361
+[03:15:16]   collision tasks 400/6361
+[03:15:30]   collision tasks 600/6361
+[03:15:44]   collision tasks 800/6361
+[03:15:59]   collision tasks 1000/6361
+[03:16:12]   collision tasks 1200/6361
+[03:16:26]   collision tasks 1400/6361
+[03:16:41]   collision tasks 1600/6361
+[03:16:54]   collision tasks 1800/6361
+[03:17:08]   collision tasks 2000/6361
+[03:17:22]   collision tasks 2200/6361
+[03:17:35]   collision tasks 2400/6361
+[03:17:46]   collision tasks 2600/6361
+[03:17:58]   collision tasks 2800/6361
+[03:18:09]   collision tasks 3000/6361
+[03:18:20]   collision tasks 3200/6361
+[03:18:32]   collision tasks 3400/6361
+[03:18:43]   collision tasks 3600/6361
+[03:18:54]   collision tasks 3800/6361
+[03:19:05]   collision tasks 4000/6361
+[03:19:16]   collision tasks 4200/6361
+[03:19:33]   collision tasks 4400/6361
+[03:19:49]   collision tasks 4600/6361
+[03:20:06]   collision tasks 4800/6361
+[03:20:24]   collision tasks 5000/6361
+[03:20:43]   collision tasks 5200/6361
+[03:21:02]   collision tasks 5400/6361
+[03:21:21]   collision tasks 5600/6361
+[03:21:37]   collision tasks 5800/6361
+[03:21:52]   collision tasks 6000/6361
+[03:22:02]   collision tasks 6200/6361
+[03:22:11] collision checks done: 253674 paths (816s)
+{"gap_m": 0.02, "seconds": 816, "bays": [{"name": "floor bay", "right": 0.436, "depth_90pct_covered": 0.0, "max_depth": 0.5, "rows_reached_pct": 0.581}, {"name": "shelf 1", "right": 0.616, "depth_90pct_covered": 0.0, "max_depth": 0.6, "rows_reached_pct": 0.636}, {"name": "shelf 2", "right": 0.529, "depth_90pct_covered": 0.0, "max_depth": 0.6, "rows_reached_pct": 0.636}, {"name": "shelf 3", "right": 0.356, "depth_90pct_covered": 0.0, "max_depth": 0.4, "rows_reached_pct": 0.622}, {"name": "shelf 4 (top of rack)", "right": 0.0, "depth_90pct_covered": 0.0, "max_depth": 0.0, "rows_reached_pct": 0.0}]}

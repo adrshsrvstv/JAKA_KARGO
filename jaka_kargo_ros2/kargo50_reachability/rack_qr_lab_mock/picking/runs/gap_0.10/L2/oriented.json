@@ -1,0 +1,41 @@
+{
+ "gap_m": 0.1,
+ "seconds": 776,
+ "bays": [
+  {
+   "name": "floor bay",
+   "right": 0.6,
+   "depth_90pct_covered": 0.0,
+   "max_depth": 0.6,
+   "rows_reached_pct": 0.636
+  },
+  {
+   "name": "shelf 1",
+   "right": 0.636,
+   "depth_90pct_covered": 0.0,
+   "max_depth": 0.6,
+   "rows_reached_pct": 0.636
+  },
+  {
+   "name": "shelf 2",
+   "right": 0.524,
+   "depth_90pct_covered": 0.0,
+   "max_depth": 0.6,
+   "rows_reached_pct": 0.636
+  },
+  {
+   "name": "shelf 3",
+   "right": 0.349,
+   "depth_90pct_covered": 0.0,
+   "max_depth": 0.4,
+   "rows_reached_pct": 0.622
+  },
+  {
+   "name": "shelf 4 (top of rack)",
+   "right": 0.0,
+   "depth_90pct_covered": 0.0,
+   "max_depth": 0.0,
+   "rows_reached_pct": 0.0
+  }
+ ]
+}
