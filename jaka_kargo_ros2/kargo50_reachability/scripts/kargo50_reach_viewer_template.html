@@ -69,7 +69,9 @@
   <label><input type="checkbox" id="c_rings" checked>Height rings (25 cm)</label>
   <label><input type="checkbox" id="c_arrows" checked>Reach arrows</label>
   <label><input type="checkbox" id="c_robot" checked>Robot</label>
-  <label><input type="checkbox" id="c_ghosts">Max-reach poses</label>
+  <label><input type="checkbox" id="c_ghosts"><span id="ghost_label">Max-reach poses</span></label>
+  <label id="l_rack" style="display:none"><input type="checkbox" id="c_rack" checked><span class="sw" style="background:#8d96a3"></span><span id="rack_label">Rack</span></label>
+  <label id="l_bays" style="display:none"><input type="checkbox" id="c_bays" checked>Reach inside the bays</label>
   <h2 style="margin-top:12px">Envelope opacity</h2>
   <input type="range" id="opacity" min="0.05" max="0.8" step="0.01" value="0.22">
   <div class="views">
@@ -80,7 +82,7 @@
 </div>
 <div class="panel" id="pose"><h2 id="pose_title">Pose</h2><div id="pose_body"></div>
   <button id="pose_reset">Reset to zero pose</button></div>
-<div class="panel" id="table"><h2>Maximum reach (both arms)</h2><table id="reach"></table>
+<div class="panel" id="table"><h2 id="table_title">Maximum reach (both arms)</h2><table id="reach"></table>
   <div class="note" id="note"></div></div>
 <script>window.KARGO_DATA = /*__KARGO_DATA__*/;</script>
 <script type="module">
@@ -223,6 +225,34 @@ for (const [name, s] of Object.entries(D.envelopes)) {
   scene.add(grp); env[name] = { grp, front, back };
 }
 
+// obstacle (e.g. rack) and the reachable space inside its bays
+const rackGrp = new THREE.Group(), bayGrp = new THREE.Group(); scene.add(rackGrp, bayGrp);
+const bayFronts = [];
+if (D.obstacle) {
+  const g = loader.parse(b64(D.obstacle)); g.computeVertexNormals();
+  const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: 0x8d96a3, roughness: 0.5, metalness: 0.35,
+    side: THREE.DoubleSide }));
+  m.castShadow = true; m.receiveShadow = true; rackGrp.add(m);
+  document.getElementById("l_rack").style.display = "flex";
+  document.getElementById("rack_label").textContent = D.obstacle_name || "Obstacle";
+}
+for (const b of D.bays || []) {
+  if (!b.stl) continue;
+  const g = loader.parse(b64(b.stl)); g.computeVertexNormals();
+  const back = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: b.color, transparent: true, opacity: 0.18,
+    side: THREE.BackSide, depthWrite: false }));
+  const front = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: b.color, transparent: true, opacity: 0.5,
+    side: THREE.FrontSide, depthWrite: false, roughness: 0.5 }));
+  back.renderOrder = 4; front.renderOrder = 5; bayGrp.add(back, front); bayFronts.push(front);
+  const div = document.createElement("div"); div.className = "lbl"; div.style.color = b.color;
+  div.style.fontSize = "11.5px"; div.textContent = b.name;
+  const o = new CSS2DObject(div); o.position.set(...b.label_pos); bayGrp.add(o);
+}
+if ((D.bays || []).length) document.getElementById("l_bays").style.display = "flex";
+if (D.ghost_label) document.getElementById("ghost_label").textContent = D.ghost_label;
+if (!D.arrows.length) document.getElementById("c_arrows").parentElement.style.display = "none";
+if (D.table_title) document.getElementById("table_title").textContent = D.table_title;
+
 // height rings
 const rings = new THREE.Group(); scene.add(rings);
 const ringMat = new THREE.LineBasicMaterial({ color: 0x1f7a37, transparent: true, opacity: 0.75 });
@@ -283,9 +313,17 @@ for (const a of D.arrows) {
     `<tr${pick}><td><span class="dot" style="background:${a.color}"></span>${a.title}</td>` +
     `<td class="v">${a.value.toFixed(dec)} m</td><td class="r">${a.ref}</td></tr>`);
 }
-label(D.down_label_pos, "Down: reaches the floor", "#6b5b45");
-table.insertAdjacentHTML("beforeend",
-  `<tr><td><span class="dot" style="background:#6b5b45"></span>Down</td><td class="v">0.00 m</td><td class="r">reaches the floor</td></tr>`);
+if (D.down_label_pos) {
+  label(D.down_label_pos, "Down: reaches the floor", "#6b5b45");
+  table.insertAdjacentHTML("beforeend",
+    `<tr><td><span class="dot" style="background:#6b5b45"></span>Down</td><td class="v">0.00 m</td><td class="r">reaches the floor</td></tr>`);
+}
+for (const r of D.table || []) {
+  const pick = D.max_poses[r.key] ? ` class="pick" data-key="${r.key}"` : "";
+  table.insertAdjacentHTML("beforeend",
+    `<tr${pick}><td><span class="dot" style="background:${r.color}"></span>${r.title}</td>` +
+    `<td class="v">${r.value}</td><td class="r">${r.ref}</td></tr>`);
+}
 document.getElementById("subtitle").innerHTML = D.subtitle;
 document.getElementById("note").innerHTML = D.note;
 
@@ -298,6 +336,8 @@ bind("c_rings", t => rings.visible = t.checked);
 bind("c_arrows", t => arrows.visible = t.checked);
 bind("c_robot", t => robot.visible = t.checked);
 bind("c_ghosts", t => ghosts.visible = t.checked);
+bind("c_rack", t => rackGrp.visible = t.checked);
+bind("c_bays", t => bayGrp.visible = t.checked);
 bind("opacity", t => { for (const e of Object.values(env)) { e.front.material.opacity = +t.value;
   e.back.material.opacity = +t.value * 0.45; } });
 const VIEWS = { iso: [4.7, 4.1, 3.2], rear: [-4.5, -4.3, 3.0], front: [6.2, 0.0, 1.15],
@@ -362,7 +402,9 @@ function poseAtPoint(p, arms = ["left", "right"]) {
 }
 window.poseAt = (p, arms) => poseAtPoint(p, arms);
 window.showExtreme = (key) => { const mp = D.max_poses[key]; if (!mp) return;
-  showPose(mp.arm, mp.joints, mp.tcp, `Max reach: ${key} (${mp.value.toFixed(3)} m)`, null, mp.strict); };
+  const t = D.table ? `Deepest into ${(D.table.find(r => r.key === key) || {}).title}: ${mp.value.toFixed(2)} m`
+                    : `Max reach: ${key} (${mp.value.toFixed(3)} m)`;
+  showPose(mp.arm, mp.joints, mp.tcp, t, null, mp.strict); };
 document.querySelectorAll("#table tr.pick").forEach(tr => tr.onclick = () => showExtreme(tr.dataset.key));
 document.getElementById("pose_reset").onclick = () => { placeParts(robotParts, {}); marks.visible = false;
   poseEl.style.display = "none"; };
@@ -375,9 +417,11 @@ renderer.domElement.addEventListener("pointerup", e => {
   ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
   ray.setFromCamera(ndc, camera);
   const vis = Object.entries(env).filter(([, v]) => v.grp.visible);
-  const hit = ray.intersectObjects(vis.map(([, v]) => v.front), false)[0];
+  const targets = vis.map(([, v]) => v.front).concat(bayGrp.visible ? bayFronts : []);
+  const hit = ray.intersectObjects(targets, false)[0];
   if (!hit) return;
-  const name = vis.find(([, v]) => v.front === hit.object)[0];
+  const hitEnv = vis.find(([, v]) => v.front === hit.object);
+  const name = hitEnv ? hitEnv[0] : "both";  // bays: either arm
   poseAtPoint(hit.point.toArray(), name === "both" ? ["left", "right"] : [name]);
 });
 

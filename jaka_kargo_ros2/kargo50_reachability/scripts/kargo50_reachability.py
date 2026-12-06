@@ -185,41 +185,70 @@ def sample_voxels(chain, n_samples, res, origin, shape, per_voxel, rng, expand_r
 
 
 # ----------------------------------------------------------------------------- collision
+def _spin(node, future, timeout):
+    """spin_until_future_complete on the node's own executor (nodes in a non-default context)."""
+    ex = getattr(node, "_k50_executor", None)
+    if ex is not None:
+        ex.spin_until_future_complete(future, timeout_sec=timeout)
+    else:
+        import rclpy
+        rclpy.spin_until_future_complete(node, future, timeout_sec=timeout)
+
+
 class Validity:
-    def __init__(self, other_arm_prefix):
+    """MoveIt /check_state_validity client. With domain_id, it talks to the move_group of that
+    ROS domain through its own rclpy context (several can live in one process)."""
+
+    def __init__(self, other_arm_prefix, domain_id=None):
         import rclpy
         from rclpy.node import Node
         from moveit_msgs.srv import GetStateValidity
         self.rclpy = rclpy
-        if not rclpy.ok():
-            rclpy.init()
-        self.node = Node("kargo50_reachability")
+        if domain_id is None:
+            if not rclpy.ok():
+                rclpy.init()
+            self.node = Node("kargo50_reachability")
+        else:
+            from rclpy.context import Context
+            ctx = Context()
+            rclpy.init(context=ctx, domain_id=int(domain_id))
+            self.node = Node(f"kargo50_reachability_{os.getpid()}_d{int(domain_id)}", context=ctx)
+            from rclpy.executors import SingleThreadedExecutor
+            self.node._k50_executor = SingleThreadedExecutor(context=ctx)
+            self.node._k50_executor.add_node(self.node)
         self.cli = self.node.create_client(GetStateValidity, "check_state_validity")
-        if not self.cli.wait_for_service(timeout_sec=20.0):
-            sys.exit("check_state_validity not available: start move_group first "
+        if not self.cli.wait_for_service(timeout_sec=30.0):
+            sys.exit(f"check_state_validity not available (ROS domain {domain_id}): start move_group first "
                      "(ros2 launch jaka_kargo_moveit_config demo.launch.py use_rviz_sim:=true)")
         self.Req = GetStateValidity.Request
         self.other = other_arm_prefix
         self.calls = 0
 
-    def check(self, names, q):
-        """2: collision-free as given (other arm at zero), 1: only contacts with the other arm
-        (valid if it moves out of the way), 0: in collision."""
+    def raw(self, names, q):
+        """The /check_state_validity response for these joint values."""
         from sensor_msgs.msg import JointState
         r = self.Req()
         r.robot_state.joint_state = JointState(name=names, position=[float(v) for v in q])
         f = self.cli.call_async(r)
-        self.rclpy.spin_until_future_complete(self.node, f, timeout_sec=10.0)
+        _spin(self.node, f, 30.0)
         self.calls += 1
         res = f.result()
         if res is None:
             raise RuntimeError("check_state_validity timed out")
+        return res
+
+    @staticmethod
+    def classify(res, other):
+        """2: collision-free as given (other arm at zero), 1: only contacts with the other arm
+        (valid if it moves out of the way), 0: in collision."""
         if res.valid:
             return 2
-        # ignore contacts that only involve the other arm (it can move out of the way)
-        other = all(c.contact_body_1.startswith(self.other) or c.contact_body_2.startswith(self.other)
-                    for c in res.contacts) and len(res.contacts) > 0
-        return 1 if other else 0
+        only_other = all(c.contact_body_1.startswith(other) or c.contact_body_2.startswith(other)
+                         for c in res.contacts) and len(res.contacts) > 0
+        return 1 if only_other else 0
+
+    def check(self, names, q):
+        return self.classify(self.raw(names, q), self.other)
 
     def valid(self, names, q):
         return self.check(names, q) > 0
@@ -244,7 +273,7 @@ def add_floor(node, z_top):
     cli = node.create_client(ApplyPlanningScene, "apply_planning_scene")
     cli.wait_for_service(timeout_sec=10.0)
     f = cli.call_async(ApplyPlanningScene.Request(scene=scene))
-    rclpy.spin_until_future_complete(node, f, timeout_sec=10.0)
+    _spin(node, f, 10.0)
     if not (f.result() and f.result().success):
         sys.exit("could not add the floor to the planning scene")
 
@@ -425,8 +454,11 @@ def write_report(out, vols, origin, res, extra):
         meta["exact_key_direction_reach_m"] = {k: {"value": v["value_m"], "arm": v["arm"]}
                                                for k, v in exact["both"].items()}
     (out / "kargo50_reach.json").write_text(json.dumps(meta, indent=2))
-    plots(out / "kargo50_reach.png", vols, origin, res, (BASE_X, BASE_Y, (floor_z, 1.445)), floor_z,
-          exact=exact, meta=meta, urdf=urdf)
+    # The overview figure describes the free-space envelope (reach arrows, max reach). With an obstacle it
+    # would not show the obstacle and would mislead; obstacle runs use kargo50_obstacle_reach.py bays instead.
+    if not (out / "obstacle.json").exists():
+        plots(out / "kargo50_reach.png", vols, origin, res, (BASE_X, BASE_Y, (floor_z, 1.445)), floor_z,
+              exact=exact, meta=meta, urdf=urdf)
     return meta
 
 
@@ -1149,11 +1181,17 @@ def viewer(args):
     pf = out / "kargo50_reach_poses.npz"
     if pf.exists():
         P = np.load(pf)
+        from scipy import ndimage
         for side in ARMS:
-            poses[side] = {"names": [str(n) for n in P[f"{side}_names"]], "n": int(len(P[f"{side}_q"])),
-                           "q": b64(P[f"{side}_q"].astype(np.float32)),
-                           "tcp": b64(P[f"{side}_tcp"].astype(np.float32)),
-                           "strict": b64(P[f"{side}_strict"].astype(np.uint8))}
+            sel = slice(None)
+            if f"{side}_keys" in P:  # every reachable voxel: keep the ones on a boundary (clickable)
+                occ = d[side]
+                edge = occ & ~ndimage.binary_erosion(occ, ndimage.generate_binary_structure(3, 1))
+                sel = edge.ravel()[P[f"{side}_keys"]]
+            poses[side] = {"names": [str(n) for n in P[f"{side}_names"]], "n": int(len(P[f"{side}_q"][sel])),
+                           "q": b64(P[f"{side}_q"][sel].astype(np.float32)),
+                           "tcp": b64(P[f"{side}_tcp"][sel].astype(np.float32)),
+                           "strict": b64(P[f"{side}_strict"][sel].astype(np.uint8))}
     envelopes = {n: base64.b64encode((out / f"kargo50_reach_{n}.stl").read_bytes()).decode()
                  for n in ("both", "left", "right")}
     ext, exact = _key_extremes(out, d["both"], origin, res, floor_z)
@@ -1181,6 +1219,9 @@ def viewer(args):
             max_poses[key] = {"arm": v["arm"], "joints": v["joints"], "color": col[key], "tcp": v["tcp_base_link"],
                               "value": v["value_m"], "strict": v["valid_with_other_arm_at_zero"]}
     rings = _rings(d["both"], origin, res, floor_z)
+    rack = _rack_view(out, d, origin, res, floor_z, b64) if (out / "obstacle.json").exists() else None
+    if rack:
+        arrows, max_poses = [], rack.pop("max_poses")
     data = {
         "floor_z": floor_z, "base_x": list(BASE_X), "base_y": list(BASE_Y), "robot": robot, "joints": joints,
         "poses": poses, "max_poses": max_poses, "exact": bool(exact), "resolution": res,
@@ -1201,11 +1242,89 @@ def viewer(args):
                    f"Voxel {res * 100:.0f} cm, values &plusmn;{res * 50:.1f} cm.") +
                 " Click the envelope to see a collision-free pose that reaches that point.",
     }
+    if rack:
+        data.update(rack)
     tpl = (Path(os.path.realpath(__file__)).parent / "kargo50_reach_viewer_template.html").read_text()
     html = tpl.replace("/*__KARGO_DATA__*/", json.dumps(data, separators=(",", ":")))
     path = out / "kargo50_reach_viewer.html"
     path.write_text(html)
     print(f"wrote {path} ({path.stat().st_size / 1e6:.1f} MB)")
+
+
+BAY_COLORS = ["#8c6d31", "#1b9e77", "#d95f02", "#7570b3", "#e7298a", "#66a61e", "#e6ab02"]
+
+
+def _rack_view(out, d, origin, res, floor_z, b64):
+    """Viewer data for an obstacle run: obstacle mesh, reachable space per bay, deepest pose per bay."""
+    import base64
+    import kargo50_obstacle_reach as kor
+    meta = json.loads((out / "obstacle.json").read_text())
+    bf = out / "kargo50_rack_bays.json"
+    stats = {b["name"]: b for b in json.loads(bf.read_text())["bays"]} if bf.exists() else {}
+    P = np.load(out / "kargo50_reach_poses.npz")
+    front = meta["extent"]["min"][0]
+    shape = d["both"].shape
+    c = [origin[a] + (np.arange(shape[a]) + 0.5) * res for a in range(3)]
+    bays, table, max_poses = [], [], {}
+    for i, b in enumerate(meta["bays"]):
+        zc = b["z_ceiling"] if b["z_ceiling"] is not None else b["z_floor"] + 0.5
+        lims = (b["x"], b["y"], (b["z_floor"], zc))
+        m = np.ones(shape, bool)
+        for a, (lo, hi) in enumerate(lims):
+            sh = [1, 1, 1]
+            sh[a] = -1
+            m &= ((c[a] >= lo) & (c[a] <= hi)).reshape(sh)
+        vol = d["both"] & m
+        key, color = f"bay{i}", BAY_COLORS[i % len(BAY_COLORS)]
+        if vol.any():
+            V, F = surface_mesh(kor.display_volume(vol), origin, res, smooth_iters=6)
+            buf = Path(out / f"_bay{i}.stl")
+            write_stl(buf, V, F)
+            stl = base64.b64encode(buf.read_bytes()).decode()
+            buf.unlink()
+        else:
+            stl = None
+        # deepest collision-free pose into this bay (actual TCP inside the region)
+        best = None
+        for side in ARMS:
+            tcp = P[f"{side}_tcp"]
+            inb = np.all([(tcp[:, a] >= lo) & (tcp[:, a] <= hi) for a, (lo, hi) in enumerate(lims)], axis=0)
+            if not inb.any():
+                continue
+            j = np.flatnonzero(inb)
+            score = tcp[j, 0] - 0.05 * np.abs(tcp[j, 1] - np.mean(b["y"]))  # deepest, preferring the centre
+            j = j[np.argmax(score)]
+            if best is None or tcp[j, 0] > best[2][0]:
+                best = (side, j, tcp[j])
+        st = stats.get(b["name"], {}).get("both", {})
+        depth = st.get("max_depth_into_rack_m")
+        if best:
+            side, j, tcp = best
+            q = dict(zip([str(n) for n in P[f"{side}_names"]], P[f"{side}_q"][j].astype(float).tolist()))
+            max_poses[key] = {"arm": side, "joints": q, "color": color, "tcp": tcp.astype(float).tolist(),
+                              "value": float(tcp[0] - front), "strict": bool(P[f"{side}_strict"][j])}
+        ceil = "open above" if b["z_ceiling"] is None else f"struts {b['z_ceiling'] - floor_z:.2f} m"
+        bays.append({"key": key, "name": b["name"], "color": color, "stl": stl,
+                     "label_pos": [b["x"][1] + 0.05, b["y"][1] + 0.05, (b["z_floor"] + min(zc, b["z_floor"] + 0.5)) / 2]})
+        table.append({"key": key, "color": color, "title": b["name"],
+                      "value": f"{st['reachable_fraction'] * 100:.0f}%" if st else "",
+                      "ref": (f"reachable, up to {depth:.2f} m deep" if st else "") +
+                             f" (shelf {b['z_floor'] - floor_z:.2f} m, {ceil})"})
+    obstacle = base64.b64encode((out / "obstacle.stl").read_bytes()).decode()
+    src = meta["source"]
+    return {
+        "obstacle": obstacle, "obstacle_name": src.rsplit(".", 1)[0], "bays": bays, "table": table,
+        "table_title": "Reach inside the rack (both arms)", "ghost_label": "Deepest pose per bay",
+        "max_poses": max_poses, "down_label_pos": None,
+        "subtitle": f"Collision-free reachable region of the flange/TCP with the rack <b>{src}</b> "
+                    f"{meta['placement']['gap'] * 100:.0f} cm in front of the robot (centred). Checked against the "
+                    "rack's exact CAD mesh, the robot itself and the floor. AGV fixed; torso and arms free. "
+                    "Drag to orbit, scroll to zoom.",
+        "note": f"Coloured volumes: reachable space inside each bay (shelf surface up to the struts above). "
+                f"Percent = share of the bay's clear space the flange can reach; depth from the rack's front face. "
+                f"{res * 100:.0f} cm voxels. Click the envelope or a bay to see a collision-free pose reaching "
+                "that point; click a row to see the deepest pose into that bay.",
+    }
 
 
 def _font(size):

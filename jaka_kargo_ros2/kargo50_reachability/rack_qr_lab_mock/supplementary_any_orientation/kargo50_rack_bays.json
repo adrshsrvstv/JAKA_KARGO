@@ -1,0 +1,124 @@
+{
+  "source": "Rack_QR_lab_mock.STEP",
+  "placement": {
+    "front_plane_x": 0.3238,
+    "gap": 0.02,
+    "floor_z": -0.313,
+    "lateral": 0.0,
+    "face": "+z",
+    "frame": "base_link, metres"
+  },
+  "resolution_m": 0.02,
+  "bays": [
+    {
+      "name": "floor bay",
+      "floor_above_floor_m": 0.0,
+      "ceiling_above_floor_m": 0.541,
+      "region_note": "clear space from the shelf surface up to the struts above, over the rack's full width and depth",
+      "left": {
+        "reachable_fraction": 0.6002,
+        "reachable_volume_m3": 0.1789,
+        "max_depth_into_rack_m": 0.556
+      },
+      "right": {
+        "reachable_fraction": 0.6001,
+        "reachable_volume_m3": 0.1789,
+        "max_depth_into_rack_m": 0.536
+      },
+      "both": {
+        "reachable_fraction": 0.7635,
+        "reachable_volume_m3": 0.2276,
+        "max_depth_into_rack_m": 0.556
+      },
+      "volume_m3": 0.2981
+    },
+    {
+      "name": "shelf 1",
+      "floor_above_floor_m": 0.609,
+      "ceiling_above_floor_m": 1.144,
+      "region_note": "clear space from the shelf surface up to the struts above, over the rack's full width and depth",
+      "left": {
+        "reachable_fraction": 0.9598,
+        "reachable_volume_m3": 0.2861,
+        "max_depth_into_rack_m": 0.596
+      },
+      "right": {
+        "reachable_fraction": 0.9596,
+        "reachable_volume_m3": 0.286,
+        "max_depth_into_rack_m": 0.596
+      },
+      "both": {
+        "reachable_fraction": 0.9972,
+        "reachable_volume_m3": 0.2972,
+        "max_depth_into_rack_m": 0.596
+      },
+      "volume_m3": 0.2981
+    },
+    {
+      "name": "shelf 2",
+      "floor_above_floor_m": 1.212,
+      "ceiling_above_floor_m": 1.736,
+      "region_note": "clear space from the shelf surface up to the struts above, over the rack's full width and depth",
+      "left": {
+        "reachable_fraction": 0.9489,
+        "reachable_volume_m3": 0.2724,
+        "max_depth_into_rack_m": 0.596
+      },
+      "right": {
+        "reachable_fraction": 0.9489,
+        "reachable_volume_m3": 0.2724,
+        "max_depth_into_rack_m": 0.596
+      },
+      "both": {
+        "reachable_fraction": 0.9973,
+        "reachable_volume_m3": 0.2863,
+        "max_depth_into_rack_m": 0.596
+      },
+      "volume_m3": 0.287
+    },
+    {
+      "name": "shelf 3",
+      "floor_above_floor_m": 1.804,
+      "ceiling_above_floor_m": 2.282,
+      "region_note": "clear space from the shelf surface up to the struts above, over the rack's full width and depth",
+      "left": {
+        "reachable_fraction": 0.5279,
+        "reachable_volume_m3": 0.1341,
+        "max_depth_into_rack_m": 0.536
+      },
+      "right": {
+        "reachable_fraction": 0.5293,
+        "reachable_volume_m3": 0.1344,
+        "max_depth_into_rack_m": 0.516
+      },
+      "both": {
+        "reachable_fraction": 0.7233,
+        "reachable_volume_m3": 0.1837,
+        "max_depth_into_rack_m": 0.536
+      },
+      "volume_m3": 0.2539
+    },
+    {
+      "name": "shelf 4 (top of rack)",
+      "floor_above_floor_m": 2.35,
+      "ceiling_above_floor_m": null,
+      "region_note": "the 0.5 m above the rack's top surface, over its full width and depth",
+      "left": {
+        "reachable_fraction": 0.0003,
+        "reachable_volume_m3": 0.0001,
+        "max_depth_into_rack_m": 0.016
+      },
+      "right": {
+        "reachable_fraction": 0.0001,
+        "reachable_volume_m3": 0.0,
+        "max_depth_into_rack_m": 0.016
+      },
+      "both": {
+        "reachable_fraction": 0.0004,
+        "reachable_volume_m3": 0.0001,
+        "max_depth_into_rack_m": 0.016
+      },
+      "volume_m3": 0.276
+    }
+  ]
+}
