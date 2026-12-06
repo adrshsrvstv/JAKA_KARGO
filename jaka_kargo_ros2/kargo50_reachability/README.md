@@ -275,8 +275,10 @@ kargo50_reachability/
     └── tools/                    backends.sh, screenshot_gap_viewer.mjs, screenshot_rack_viewer.mjs
 ```
 
-Not committed (`.gitignore`): the HTML viewers (they embed the robot and rack meshes, 50–80 MB each) and the per-gap rack
-meshes in `picking/runs/*/obstacle.stl` (8 MB each; `run_all_gaps.sh` regenerates them with `step_to_obstacle.py`).
+The HTML viewers are committed as a backup. They are large (50–85 MB each) because they embed the robot and rack
+meshes; open them in a browser (three.js loads from jsDelivr, so they need internet access). Not committed
+(`.gitignore`): the per-gap rack meshes in `picking/runs/*/obstacle.stl`, 8 MB copies of the same rack that
+`run_all_gaps.sh` regenerates with `step_to_obstacle.py`.
 
 ## Files
 
@@ -286,10 +288,10 @@ meshes in `picking/runs/*/obstacle.stl` (8 MB each; `run_all_gaps.sh` regenerate
 | `slides/kargo50_reach_methods_detail.png` | A second slide with more method detail: each step, its key number, and the results |
 | `slides/kargo50_reach_methods_full.png` | The original, most detailed slide: every step with its counts and run times, plus the supplementary rack run |
 | `free_space/kargo50_reach.png`, `kargo50_reach_3d.png`, `kargo50_reach.json`, `kargo50_reach_extremes.json`, `*.stl`, `*.npz` | A, free space (2 cm) |
-| `free_space/kargo50_reach_viewer.html`, `kargo50_reach_viewer_*.png` | A: three.js viewer, click to pose (HTML local only), and its screenshots |
+| `free_space/kargo50_reach_viewer.html`, `kargo50_reach_viewer_*.png` | A: three.js viewer, click to pose, and its screenshots |
 | `free_space/previous_3cm/` | Earlier 3 cm free-space run |
 | `rack_qr_lab_mock/picking/kargo50_rack_gap_check.png` / `.json` | B: share reached and reaching the back vs. gap, plus depth maps of every bay |
-| `rack_qr_lab_mock/picking/kargo50_rack_gap_viewer.html` | B: viewer with a distance selector; the robot slides sideways to each pose; shows the straight-in approach line and whether the gripper is upside down (local only) |
+| `rack_qr_lab_mock/picking/kargo50_rack_gap_viewer.html` | B: viewer with a distance selector; the robot slides sideways to each pose; shows the straight-in approach line and whether the gripper is upside down |
 | `rack_qr_lab_mock/picking/kargo50_rack_gap_viewer_*.png` | B: viewer screenshots |
 | `rack_qr_lab_mock/picking/runs/gap_<m>/` | B, one gap: `obstacle.json` (rack placement), merged `oriented.json` / `oriented_poses.npz`, passes `L1/`, `L2/` |
 | `rack_qr_lab_mock/picking/runs/logs/` | B: the log of every gap and pass (the slides take their counts from these) |

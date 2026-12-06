@@ -774,7 +774,7 @@ Files in `kargo50_reachability/free_space/`:
 | `kargo50_reach_voxels.npz`, `kargo50_reach_poses.npz` | voxel volumes and one collision-free pose per surface voxel |
 | `previous_3cm/` | the earlier 3 cm run |
 
-The interactive viewer (`kargo50_reach_viewer.html`, about 70 MB because it embeds the robot meshes) is not committed; generate it with the `viewer` command below. It shows the envelopes, reach arrows, height rings and the robot; the **Max-reach poses** toggle shows a ghost robot at each extreme, clicking the envelope poses the robot in a collision-free configuration reaching that point, and clicking a row of the reach table shows that max-reach pose. It loads three.js from jsDelivr, so it needs internet access.
+The interactive viewer (`kargo50_reach_viewer.html`, about 70 MB because it embeds the robot meshes) is committed as a backup; regenerate it with the `viewer` command below. It shows the envelopes, reach arrows, height rings and the robot; the **Max-reach poses** toggle shows a ghost robot at each extreme, clicking the envelope poses the robot in a collision-free configuration reaching that point, and clicking a row of the reach table shows that max-reach pose. It loads three.js from jsDelivr, so it needs internet access.
 
 ### Running it
 
