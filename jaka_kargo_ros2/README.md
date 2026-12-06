@@ -234,7 +234,7 @@ Otherwise, coordinate navigation may fail because the AGV may not know its corre
 - XACRO, SRDF, joint limits and MoveIt controller configuration for: **left arm**, **right arm**, **body / external-axis**, **AGV**, and **full robot** controllers, built on the Kargo 50 URDF.
 - Planning groups: `jaka_kargo_arm_l`, `jaka_kargo_arm_r`, `jaka_kargo_dual_arm` (both arms, the RViz default, so both TCP interactive markers appear), `jaka_kargo_body`, `jaka_kargo_agv`, `jaka_kargo_full_robot`.
 - `config/joint_limits.yaml`: acceleration limits are required by MoveIt's time parameterisation. The Kargo 50 arm velocity / effort / acceleration values are **placeholders** until the official Kargo 50 specifications are available.
-- `scripts/kargo50_reachability.py`: reachability study tool, see [Kargo 50 reachability study](#-kargo-50-reachability-study).
+- The Kargo 50 reachability study tools are not part of this package; they live in `kargo50_reachability/scripts/`, see [Kargo 50 reachability study](#-kargo-50-reachability-study).
 
 ### 4b. jaka_kargo50_description
 
@@ -743,11 +743,11 @@ To confirm the ROS bridge is active, check topics:
 
 ## 📐 Kargo 50 reachability study
 
-`jaka_kargo_moveit_config/scripts/kargo50_reachability.py` computes the region the arm flanges (`arm_l_tcp`, `arm_r_tcp`) can reach **without collision**, with the AGV base stationary and the torso (lift `body_j1`, waist `body_j2`) and all arm joints free within their URDF limits. Self-collisions and the floor are checked with MoveIt; contacts with the other arm are ignored, since it can move out of the way.
+`kargo50_reachability/scripts/kargo50_reachability.py` computes the region the arm flanges (`arm_l_tcp`, `arm_r_tcp`) can reach **without collision**, with the AGV base stationary and the torso (lift `body_j1`, waist `body_j2`) and all arm joints free within their URDF limits. Self-collisions and the floor are checked with MoveIt; contacts with the other arm are ignored, since it can move out of the way.
 
 ### Results
 
-Stored in `kargo50_reachability/` (2 cm envelope; key-direction values optimised and collision-checked, ±1 mm). Horizontal values are measured past the edge of the base footprint in that direction; heights above the floor (wheel contact plane).
+Stored in `kargo50_reachability/free_space/` (2 cm envelope; key-direction values optimised and collision-checked, ±1 mm). Horizontal values are measured past the edge of the base footprint in that direction; heights above the floor (wheel contact plane).
 
 | Direction | Max reach (both arms) | Reference |
 |---|---|---|
@@ -761,7 +761,7 @@ Stored in `kargo50_reachability/` (2 cm envelope; key-direction values optimised
 - Reachable volume: 7.62 m³ for both arms, 4.81 m³ per arm.
 - Values are for the bare flange; a tool adds its length in the direction it points.
 
-Files in `kargo50_reachability/`:
+Files in `kargo50_reachability/free_space/`:
 
 | File | Content |
 |---|---|
@@ -784,14 +784,14 @@ The interactive viewer (`kargo50_reach_viewer.html`, about 70 MB because it embe
 # terminal 1: MoveIt backend (RViz optional)
 ros2 launch jaka_kargo_moveit_config demo.launch.py use_rviz_sim:=true
 
-# terminal 2
-S=$(ros2 pkg prefix jaka_kargo_moveit_config)/lib/jaka_kargo_moveit_config/kargo50_reachability.py
-python3 $S compute --out kargo50_reachability --resolution 0.02 --samples 12000000   # ~55 min at 2 cm (~10 min at 3 cm)
-python3 $S extremes --out kargo50_reachability      # exact key-direction reach (~1 min), redraws kargo50_reach.png
-python3 $S render   --out kargo50_reachability      # kargo50_reach_3d.png (VTK)
-python3 $S viewer   --out kargo50_reachability      # kargo50_reach_viewer.html (three.js)
-python3 $S report   --out kargo50_reachability      # rebuild the table and kargo50_reach.png
-python3 $S publish  --out kargo50_reachability      # envelopes as a MarkerArray on /kargo_reachability for RViz
+# terminal 2 (from jaka_kargo_ros2/, workspace sourced); --out defaults to kargo50_reachability/free_space
+S=kargo50_reachability/scripts/kargo50_reachability.py
+python3 $S compute --resolution 0.02 --samples 12000000   # ~55 min at 2 cm (~10 min at 3 cm)
+python3 $S extremes      # exact key-direction reach (~1 min), redraws kargo50_reach.png
+python3 $S render        # kargo50_reach_3d.png (VTK)
+python3 $S viewer        # kargo50_reach_viewer.html (three.js)
+python3 $S report        # rebuild the table and kargo50_reach.png
+python3 $S publish       # envelopes as a MarkerArray on /kargo_reachability for RViz
 ```
 
 In RViz, the `Reachability` display of the MoveIt config shows the published envelopes (`reach_both`; enable `reach_left` / `reach_right` in its namespaces).

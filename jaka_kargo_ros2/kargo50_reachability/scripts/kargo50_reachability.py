@@ -10,7 +10,7 @@ freely within their URDF limits. The head joints (body_j3, body_j4) do not affec
            every outer voxel has a collision-free configuration. Self-collisions and a floor at
            the wheel contact plane are taken into account; the other arm is assumed to be able
            to move out of the way, so arm-vs-arm contacts are ignored. Writes STL envelopes,
-           plots and a reach table to --out.
+           plots and a reach table to --out (default: kargo50_reachability/free_space).
   report   Rebuild the reach table and plots from a previous `compute` output.
   render   3D image (VTK) of the envelope with arrows for the maximum reach in each key direction.
   extremes Exact maximum reach in the key directions (front/back/left/right past the base
@@ -1216,27 +1216,30 @@ def _font(size):
     return ImageFont.load_default()
 
 
+DEFAULT_OUT = str(Path(__file__).resolve().parents[1] / "free_space")   # kargo50_reachability/free_space
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
     c = sub.add_parser("compute")
-    c.add_argument("--out", default="kargo50_reachability")
+    c.add_argument("--out", default=DEFAULT_OUT)
     c.add_argument("--samples", type=int, default=4_000_000, help="random configurations per arm")
     c.add_argument("--resolution", type=float, default=0.03, help="voxel size [m]")
     c.add_argument("--per-voxel", type=int, default=6, help="candidate configurations kept per voxel")
     c.add_argument("--seed", type=int, default=0)
     p = sub.add_parser("publish")
-    p.add_argument("--out", default="kargo50_reachability")
+    p.add_argument("--out", default=DEFAULT_OUT)
     r = sub.add_parser("report")
-    r.add_argument("--out", default="kargo50_reachability")
+    r.add_argument("--out", default=DEFAULT_OUT)
     v = sub.add_parser("render")
-    v.add_argument("--out", default="kargo50_reachability")
+    v.add_argument("--out", default=DEFAULT_OUT)
     e = sub.add_parser("extremes")
-    e.add_argument("--out", default="kargo50_reachability")
+    e.add_argument("--out", default=DEFAULT_OUT)
     e.add_argument("--seeds", type=int, default=20, help="start configurations per direction")
     e.add_argument("--seed", type=int, default=0)
     w = sub.add_parser("viewer")
-    w.add_argument("--out", default="kargo50_reachability")
+    w.add_argument("--out", default=DEFAULT_OUT)
     a = ap.parse_args(sys.argv[1:] if "--ros-args" not in sys.argv else sys.argv[1:sys.argv.index("--ros-args")])
     {"compute": compute, "publish": publish, "report": report, "render": render, "viewer": viewer,
      "extremes": extremes}[a.cmd](a)

@@ -14,5 +14,3 @@ endif()
 
 install(DIRECTORY config DESTINATION share/${PROJECT_NAME})
 install(FILES .setup_assistant DESTINATION share/${PROJECT_NAME})
-install(PROGRAMS scripts/kargo50_reachability.py DESTINATION lib/${PROJECT_NAME})
-install(FILES scripts/kargo50_reach_viewer_template.html DESTINATION lib/${PROJECT_NAME})
