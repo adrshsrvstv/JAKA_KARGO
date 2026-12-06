@@ -794,6 +794,9 @@ python3 $S report        # rebuild the table and kargo50_reach.png
 python3 $S publish       # envelopes as a MarkerArray on /kargo_reachability for RViz
 ```
 
+The rack studies (box picking from `Rack_QR_lab_mock`, and the reach envelope with the rack in place), the method
+slides and the code layout are described in [`kargo50_reachability/README.md`](kargo50_reachability/README.md).
+
 In RViz, the `Reachability` display of the MoveIt config shows the published envelopes (`reach_both`; enable `reach_left` / `reach_right` in its namespaces).
 
 How it works: random torso + arm configurations (with extra samples near straight-arm poses and repeated perturbation of the outermost configurations) are pushed through the forward kinematics and voxelised; the outer layer of voxels is then peeled with MoveIt collision checks until every outer voxel has a collision-free configuration; the key-direction extremes are refined by optimisation from the best surface poses. Voxel values are accurate to half a voxel; the exact extremes to about 1 mm.
